@@ -1,0 +1,111 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MoonBitNine/moonsheet/src/xlsx"
+
+import {
+  "MoonBitNine/moonsheet/src/core",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/hashmap",
+}
+
+// Values
+pub fn adler32(Bytes) -> UInt32
+
+pub fn crc32(Bytes) -> UInt32
+
+pub fn deflate_stored(Bytes) -> Bytes
+
+pub fn inflate(Bytes) -> Bytes raise ZlibError
+
+pub fn inflate_prefix(Bytes) -> (Bytes, Int32) raise ZlibError
+
+pub fn inflate_raw(Bytes) -> Bytes raise ZlibError
+
+pub fn parse_xml(String) -> XmlNode raise XmlError
+
+pub fn parse_zip(Bytes) -> @hashmap.HashMap[String, Bytes] raise ZipError
+
+pub fn read_xlsx(Bytes) -> @core.Workbook raise XlsxError
+
+pub fn write_xlsx(@core.Workbook) -> Bytes raise XlsxError
+
+pub fn write_zip(Array[(String, Bytes)]) -> Bytes
+
+pub fn xml_escape(String) -> String
+
+// Errors
+pub(all) suberror XlsxError {
+  Zip(ZipError)
+  Xml(XmlError)
+  Unsupported(String)
+  Invalid(String)
+} derive(Eq, @debug.Debug)
+pub fn XlsxError::equal(Self, Self) -> Bool
+pub fn XlsxError::not_equal(Self, Self) -> Bool
+pub fn XlsxError::output(Self, &Logger) -> Unit
+pub fn XlsxError::to_repr(Self) -> @debug.Repr
+pub fn XlsxError::to_string(Self) -> String
+pub impl Show for XlsxError
+
+pub(all) suberror XmlError {
+  Truncated
+  InvalidTag
+  InvalidAttribute
+  MismatchedTag
+} derive(Eq, @debug.Debug)
+pub fn XmlError::equal(Self, Self) -> Bool
+pub fn XmlError::not_equal(Self, Self) -> Bool
+pub fn XmlError::output(Self, &Logger) -> Unit
+pub fn XmlError::to_repr(Self) -> @debug.Repr
+pub fn XmlError::to_string(Self) -> String
+pub impl Show for XmlError
+
+pub(all) suberror ZipError {
+  Truncated
+  Invalid
+  Unsupported
+  Checksum
+  Encrypted
+} derive(Eq, @debug.Debug)
+pub fn ZipError::equal(Self, Self) -> Bool
+pub fn ZipError::not_equal(Self, Self) -> Bool
+pub fn ZipError::output(Self, &Logger) -> Unit
+pub fn ZipError::to_repr(Self) -> @debug.Repr
+pub fn ZipError::to_string(Self) -> String
+pub impl Show for ZipError
+
+pub(all) suberror ZlibError {
+  InvalidHeader
+  InvalidBlock
+  InvalidCode
+  Truncated
+  ChecksumMismatch
+  UnsupportedDictionary
+} derive(Eq, @debug.Debug)
+pub fn ZlibError::equal(Self, Self) -> Bool
+pub fn ZlibError::not_equal(Self, Self) -> Bool
+pub fn ZlibError::output(Self, &Logger) -> Unit
+pub fn ZlibError::to_repr(Self) -> @debug.Repr
+pub fn ZlibError::to_string(Self) -> String
+pub impl Show for ZlibError
+
+// Types and methods
+pub(all) struct XmlNode {
+  name : String
+  attrs : @hashmap.HashMap[String, String]
+  children : Array[XmlNode]
+  text : String
+} derive(@debug.Debug)
+pub fn XmlNode::attr(Self, String) -> String?
+pub fn XmlNode::child(Self, String) -> Self?
+pub fn XmlNode::children_named(Self, String) -> Array[Self]
+pub fn XmlNode::text_content(Self) -> String
+pub fn XmlNode::to_repr(Self) -> @debug.Repr
+
+pub(all) struct XmlParser {
+  chars : Array[Char]
+  mut pos : Int32
+}
+
+// Type aliases
+
+// Traits

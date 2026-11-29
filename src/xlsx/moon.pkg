@@ -1,0 +1,7 @@
+import {
+  "MoonBitNine/moonsheet/src/core" @core,
+  "moonbitlang/core/debug",
+  "moonbitlang/core/hashmap",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+}

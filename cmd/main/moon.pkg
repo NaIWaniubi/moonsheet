@@ -1,0 +1,12 @@
+import {
+  "MoonBitNine/moonsheet/src/core" @core,
+  "MoonBitNine/moonsheet/src/xlsx" @xlsx,
+  "moonbitlang/core/bench" @bench,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/x/fs",
+  "moonbitlang/x/sys" @sys,
+}
+
+pkgtype(kind: "executable")

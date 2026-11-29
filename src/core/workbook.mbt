@@ -100,6 +100,15 @@ pub fn Workbook::new() -> Workbook {
   }
 }
 
+pub fn Workbook::reset(self : Workbook) -> Unit {
+  self.sheets.clear()
+  self.sheet_order = []
+  self.dependencies.clear()
+  self.dependents.clear()
+  self.dirty = []
+  self.visiting = []
+}
+
 pub fn Workbook::add_sheet(self : Workbook, name : String, rows : Int, cols : Int) -> Unit raise SheetError {
   if name == "" { raise SheetError::InvalidCell(name) }
   if self.sheets.get(name) is Some(_) { raise SheetError::SheetNotFound(name) }
