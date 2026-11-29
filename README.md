@@ -50,7 +50,7 @@ node test/web_node_check.mjs
 
 | 检查 | 结果 |
 |---|---|
-| MoonBit 测试 | **14/14** |
+| MoonBit 测试 | **20/20** |
 | 函数注册表 | **208** 个唯一实现 |
 | openpyxl → MoonSheet | 压缩 xlsx、公式、单元格读取通过 |
 | MoonSheet → openpyxl | 公式与缓存值 42/63 读取通过 |

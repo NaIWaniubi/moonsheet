@@ -5,7 +5,7 @@ Date: 2026-11-29. Toolchain: MoonBit 0.1.20261023 (3778465), Windows 10.0.22631 
 | Gate | Command | Result |
 |---|---|---|
 | Check | `moon check --deny-warn` | passed |
-| Tests | `moon test -j 1` | 14/14 passed |
+| Tests | `moon test -j 1` | 20/20 passed |
 | Function registry | `moonsheet functions` / registry test | 208 unique implementations |
 | Native | `moon build --target native --release cmd/main` | passed |
 | WASM | `bash web/build.sh` | passed, 240,865 bytes |

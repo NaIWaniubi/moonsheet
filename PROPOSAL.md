@@ -22,7 +22,7 @@ MoonBit 生态缺少可嵌入、可编 WASM 的电子表格计算核心。现有
 
 ## 验证
 
-- 14/14 MoonBit 测试通过。
+- 20/20 MoonBit 测试通过。
 - openpyxl 双向对拍：压缩 xlsx 读取、公式与缓存值写出均通过。
 - GCD/MEDIAN/STDEV/CORREL/TEXTJOIN/PMT/DATE/EDATE/VLOOKUP 等外部公式对拍通过。
 - 120 组公式与 80 组 xlsx 随机字节变异无 panic。
