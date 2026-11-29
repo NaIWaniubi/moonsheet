@@ -96,5 +96,22 @@ await test("grid 对无效输入返回协议错误", () => {
   assert.ok(result.error.length > 0);
 });
 
+await test("grid 对深括号公式返回受控解析错误", () => {
+  const formula = `=${"(".repeat(300)}1${")".repeat(300)}`;
+  const result = grid([{ addr: "A1", formula }]);
+  assert.match(result.error, /formula nesting too deep/);
+});
+
+await test("eval 对长一元链返回受控解析错误", () => {
+  const result = run("eval", hex(`=${"-".repeat(300)}1`));
+  assert.match(result.error, /formula nesting too deep/);
+});
+
+await test("grid 对超长公式返回受控解析错误", () => {
+  const formula = `=${"1+".repeat(4096)}1`;
+  const result = grid([{ addr: "A1", formula }]);
+  assert.match(result.error, /formula too long/);
+});
+
 console.log(`${passed} passed, ${failed} failed`);
 if (failed > 0) process.exitCode = 1;

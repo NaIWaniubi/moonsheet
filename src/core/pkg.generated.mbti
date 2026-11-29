@@ -155,6 +155,7 @@ pub fn Graph::to_repr(Self) -> @debug.Repr
 pub(all) struct Parser {
   chars : Array[Char]
   mut pos : Int32
+  mut depth : Int32
 }
 
 pub(all) struct RefExpr {

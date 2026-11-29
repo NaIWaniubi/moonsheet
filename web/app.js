@@ -1,4 +1,5 @@
 import { createRuntime } from "./runtime.js";
+import { readXlsxUpload } from "./limits.js";
 
 const COLUMNS = ["A", "B", "C", "D", "E", "F"];
 const ROWS = 12;
@@ -495,7 +496,7 @@ async function uploadXlsx(event) {
   setBusy(true);
   setStatus("读取 xlsx");
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const bytes = await readXlsxUpload(file);
     const result = runProtocol("xlsx-read", bytesToHex(bytes));
     loadGrid(result);
     renderAll();

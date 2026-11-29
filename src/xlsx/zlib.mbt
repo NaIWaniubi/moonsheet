@@ -164,9 +164,20 @@ let distance_base : ReadOnlyArray[Int] = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 4
 let distance_extra : ReadOnlyArray[Int] = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
 
 fn inflate_block(reader : BitReader, output : Array[Byte], literal : Huffman, distance : Huffman) -> Unit raise ZlibError {
+  inflate_block_limited(reader, output, literal, distance, 2_147_483_647)
+}
+
+fn inflate_block_limited(
+  reader : BitReader,
+  output : Array[Byte],
+  literal : Huffman,
+  distance : Huffman,
+  max_output_bytes : Int,
+) -> Unit raise ZlibError {
   while true {
     let symbol = decode_symbol(reader, literal)
     if symbol < 256 {
+      if output.length() >= max_output_bytes { raise ZlibError::InvalidBlock }
       output.push(symbol.to_byte())
     } else if symbol == 256 {
       return
@@ -184,6 +195,7 @@ fn inflate_block(reader : BitReader, output : Array[Byte], literal : Huffman, di
       if backward <= 0 || backward > output.length() {
         raise ZlibError::InvalidBlock
       }
+      if length > max_output_bytes - output.length() { raise ZlibError::InvalidBlock }
       for _ in 0..<length {
         output.push(output[output.length() - backward])
       }
@@ -255,6 +267,8 @@ pub fn inflate_prefix(data : Bytes) -> (Bytes, Int) raise ZlibError {
   (Bytes::from_array(output[:]), 2 + reader.byte_pos + 4)
 }
 
+let max_inflate_raw_bytes : Int = 16 * 1024 * 1024
+
 pub fn inflate_raw(data : Bytes) -> Bytes raise ZlibError {
   let reader = BitReader::new(data)
   let output : Array[Byte] = []
@@ -268,17 +282,18 @@ pub fn inflate_raw(data : Bytes) -> Bytes raise ZlibError {
         let length = reader.u16()
         let complement = reader.u16()
         if (length ^ complement) != 0xFFFF { raise ZlibError::InvalidBlock }
+        if length > max_inflate_raw_bytes - output.length() { raise ZlibError::InvalidBlock }
         if reader.byte_pos + length > reader.data.length() { raise ZlibError::Truncated }
         for i in 0..<length { output.push(reader.data[reader.byte_pos + i]) }
         reader.byte_pos += length
       }
       1 => {
         let (literal, distance) = fixed_trees()
-        inflate_block(reader, output, literal, distance)
+        inflate_block_limited(reader, output, literal, distance, max_inflate_raw_bytes)
       }
       2 => {
         let (literal, distance) = dynamic_trees(reader)
-        inflate_block(reader, output, literal, distance)
+        inflate_block_limited(reader, output, literal, distance, max_inflate_raw_bytes)
       }
       _ => raise ZlibError::InvalidBlock
     }

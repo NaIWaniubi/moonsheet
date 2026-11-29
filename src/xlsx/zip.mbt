@@ -27,6 +27,23 @@ fn u32(data : Bytes, offset : Int) -> UInt {
     (data[offset + 3].to_int().reinterpret_as_uint() << 24)
 }
 
+let max_zip_file_bytes : Int = 64 * 1024 * 1024
+let max_zip_entries : Int = 4096
+let max_zip_entry_bytes : Int = 16 * 1024 * 1024
+let max_zip_total_bytes : Int = 32 * 1024 * 1024
+
+fn checked_add_uint(left : UInt, right : UInt) -> UInt raise ZipError {
+  if left > 0xFFFF_FFFFU - right { raise ZipError::Invalid }
+  left + right
+}
+
+fn checked_add_index(left : Int, right : Int, limit : Int) -> Int raise ZipError {
+  if left < 0 || right < 0 || left > limit { raise ZipError::Invalid }
+  let sum = checked_add_uint(left.reinterpret_as_uint(), right.reinterpret_as_uint())
+  if sum > limit.reinterpret_as_uint() { raise ZipError::Invalid }
+  sum.reinterpret_as_int()
+}
+
 fn push_u16(out : Array[Byte], value : Int) -> Unit {
   out.push((value & 0xFF).to_byte())
   out.push(((value >> 8) & 0xFF).to_byte())
@@ -74,46 +91,66 @@ fn find_eocd(data : Bytes) -> Int raise ZipError {
 }
 
 pub fn parse_zip(data : Bytes) -> @hashmap.HashMap[String, Bytes] raise ZipError {
+  if data.length() > max_zip_file_bytes { raise ZipError::Invalid }
   let eocd = find_eocd(data)
   let count = u16(data, eocd + 10)
-  let central_size = u32(data, eocd + 12).reinterpret_as_int()
-  let central_offset = u32(data, eocd + 16).reinterpret_as_int()
+  let central_size = u32(data, eocd + 12)
+  let central_offset = u32(data, eocd + 16)
   if count == 0xFFFF || central_size == 0xFFFF_FFFF || central_offset == 0xFFFF_FFFF { raise ZipError::Unsupported }
-  if central_offset + central_size > data.length() { raise ZipError::Truncated }
-  let entries : Array[(String, Int, UInt, Int, Int, Int, Int)] = []
-  let mut pos = central_offset
+  if count > max_zip_entries { raise ZipError::Invalid }
+  let central_end = checked_add_uint(central_offset, central_size)
+  if central_end > eocd.reinterpret_as_uint() { raise ZipError::Invalid }
+  let entries : Array[(String, Int, UInt, UInt, UInt, UInt, Int)] = []
+  let mut pos = central_offset.reinterpret_as_int()
+  let mut total_uncompressed = 0U
   for _ in 0..<count {
-    if pos + 46 > data.length() || u32(data, pos) != 0x0201_4B50U { raise ZipError::Invalid }
+    let header_end = checked_add_index(pos, 46, central_end.reinterpret_as_int())
+    if u32(data, pos) != 0x0201_4B50U { raise ZipError::Invalid }
     let flags = u16(data, pos + 8)
     if (flags & 1) != 0 { raise ZipError::Encrypted }
     let compression = u16(data, pos + 10)
     let crc = u32(data, pos + 16)
-    let compressed = u32(data, pos + 20).reinterpret_as_int()
-    let size = u32(data, pos + 24).reinterpret_as_int()
+    let compressed = u32(data, pos + 20)
+    let size = u32(data, pos + 24)
     let name_len = u16(data, pos + 28)
     let extra_len = u16(data, pos + 30)
     let comment_len = u16(data, pos + 32)
-    let local_offset = u32(data, pos + 42).reinterpret_as_int()
-    if pos + 46 + name_len + extra_len + comment_len > data.length() { raise ZipError::Truncated }
-    let name = @utf8.decode(data.get_view(start=pos + 46, end=pos + 46 + name_len).unwrap()) catch { _ => raise ZipError::Invalid }
+    let local_offset = u32(data, pos + 42)
+    if compressed > max_zip_entry_bytes.reinterpret_as_uint() || size > max_zip_entry_bytes.reinterpret_as_uint() {
+      raise ZipError::Invalid
+    }
+    total_uncompressed = checked_add_uint(total_uncompressed, size)
+    if total_uncompressed > max_zip_total_bytes.reinterpret_as_uint() { raise ZipError::Invalid }
+    let variable_len = checked_add_uint(
+      checked_add_uint(name_len.reinterpret_as_uint(), extra_len.reinterpret_as_uint()),
+      comment_len.reinterpret_as_uint(),
+    )
+    let record_end = checked_add_uint(header_end.reinterpret_as_uint(), variable_len)
+    if record_end > central_end { raise ZipError::Invalid }
+    let name_start = header_end
+    let name_end = checked_add_index(name_start, name_len, record_end.reinterpret_as_int())
+    let name = @utf8.decode(data.get_view(start=name_start, end=name_end).unwrap()) catch { _ => raise ZipError::Invalid }
     entries.push((name, compression, crc, compressed, size, local_offset, flags))
-    pos += 46 + name_len + extra_len + comment_len
+    pos = record_end.reinterpret_as_int()
   }
   let files : @hashmap.HashMap[String, Bytes] = @hashmap.HashMap([])
   for (name, compression, crc, compressed, size, local_offset, flags) in entries {
     if (flags & 8) != 0 { raise ZipError::Unsupported }
-    if local_offset + 30 > data.length() || u32(data, local_offset) != 0x0403_4B50U { raise ZipError::Invalid }
-    let name_len = u16(data, local_offset + 26)
-    let extra_len = u16(data, local_offset + 28)
-    let start = local_offset + 30 + name_len + extra_len
-    if start + compressed > data.length() { raise ZipError::Truncated }
-    let raw = data.get_view(start=start, end=start + compressed).unwrap().to_owned()
+    if local_offset > data.length().reinterpret_as_uint() { raise ZipError::Invalid }
+    let local_pos = local_offset.reinterpret_as_int()
+    let header_end = checked_add_index(local_pos, 30, data.length())
+    if u32(data, local_pos) != 0x0403_4B50U { raise ZipError::Invalid }
+    let name_len = u16(data, local_pos + 26)
+    let extra_len = u16(data, local_pos + 28)
+    let start = checked_add_index(header_end, name_len + extra_len, data.length())
+    let end = checked_add_index(start, compressed.reinterpret_as_int(), data.length())
+    let raw = data.get_view(start=start, end=end).unwrap().to_owned()
     let content = match compression {
       0 => raw
       8 => inflate_raw(raw) catch { _ => raise ZipError::Invalid }
       _ => raise ZipError::Unsupported
     }
-    if content.length() != size || crc32(content) != crc { raise ZipError::Checksum }
+    if content.length().reinterpret_as_uint() != size || crc32(content) != crc { raise ZipError::Checksum }
     files.set(name, content)
   }
   files

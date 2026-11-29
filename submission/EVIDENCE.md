@@ -82,3 +82,12 @@ node test/web_xlsx_contract.mjs
 - 修复：grid 指标改为统计工作簿全部错误单元格，循环引用不再只计重算根节点。
 - 原始证据：`evidence/dependency-lab-browser.json`、`dependency-lab-desktop.png`、`dependency-lab-mobile.png`。
 - 最终提交 clean clone：update/check/test 21/21/native/WASM/Node grid 5/5 + xlsx 5/5/crosscheck 4/4 全部通过。
+
+## 最终 critic 整改（2026-11-30）
+
+- ZIP 长度改为 checked 无符号运算，拒绝回绕、越界与恶意 entry 范围。
+- 增加 64 MiB 文件、4,096 entry、16 MiB 单 entry、32 MiB 总解压预算；raw DEFLATE 输出上限 16 MiB。
+- 浏览器上传在读取字节前校验 64 MiB 上限。
+- 公式增加 8,192 字符、256 层解析深度与 256 层 AST 深度上限，覆盖括号、函数参数、一元、幂、比较链与迭代左结合 AST。
+- 主线程串行复验：check 通过；MoonBit 33/33；native/WASM 277,569 字节；Node 19/19；openpyxl/公式/mutation 4/4。
+- 原始日志：`evidence/review-fix-gates.log`。

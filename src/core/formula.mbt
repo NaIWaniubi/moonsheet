@@ -51,7 +51,11 @@ pub impl Show for ParseError with fn output(self : ParseError, logger : &Logger)
 pub(all) struct Parser {
   chars : Array[Char]
   mut pos : Int
+  mut depth : Int
 }
+
+let max_formula_chars = 8192
+let max_formula_depth = 256
 
 fn Parser::peek(self : Parser) -> Char {
   if self.pos < self.chars.length() { self.chars[self.pos] } else { '\u{0}' }
@@ -81,6 +85,15 @@ fn Parser::take(self : Parser) -> Char {
 
 fn Parser::error(self : Parser, message : String) -> ParseError {
   ParseError::Failure(message, self.pos)
+}
+
+fn Parser::push_depth(self : Parser) -> Unit raise ParseError {
+  if self.depth >= max_formula_depth { raise self.error("formula nesting too deep") }
+  self.depth += 1
+}
+
+fn Parser::pop_depth(self : Parser) -> Unit {
+  self.depth -= 1
 }
 
 fn word_char(c : Char) -> Bool {
@@ -175,8 +188,10 @@ fn Parser::parse_primary(self : Parser) -> Expr raise ParseError {
     return Literal(Text(self.read_string()))
   }
   if c == '(' {
+    self.push_depth()
     self.pos += 1
     let expr = self.parse_expr()
+    self.pop_depth()
     self.skip_ws()
     if self.take() != ')' { raise self.error("expected )") }
     return expr
@@ -213,6 +228,7 @@ fn Parser::parse_primary(self : Parser) -> Expr raise ParseError {
   self.skip_ws()
   if self.peek() == '(' {
     self.pos += 1
+    self.push_depth()
     let args : Array[Expr] = []
     self.skip_ws()
     if self.peek() != ')' {
@@ -224,6 +240,7 @@ fn Parser::parse_primary(self : Parser) -> Expr raise ParseError {
       }
     }
     if self.take() != ')' { raise self.error("expected ) after arguments") }
+    self.pop_depth()
     return Call(word.to_upper(), args)
   }
   if self.peek() == '!' {
@@ -260,11 +277,17 @@ fn Parser::parse_postfix(self : Parser) -> Expr raise ParseError {
 fn Parser::parse_unary(self : Parser) -> Expr raise ParseError {
   self.skip_ws()
   if self.peek() == '+' {
+    self.push_depth()
     self.pos += 1
-    Unary(Plus, self.parse_unary())
+    let inner = self.parse_unary()
+    self.pop_depth()
+    Unary(Plus, inner)
   } else if self.peek() == '-' {
+    self.push_depth()
     self.pos += 1
-    Unary(Neg, self.parse_unary())
+    let inner = self.parse_unary()
+    self.pop_depth()
+    Unary(Neg, inner)
   } else {
     self.parse_postfix()
   }
@@ -274,8 +297,11 @@ fn Parser::parse_power(self : Parser) -> Expr raise ParseError {
   let left = self.parse_unary()
   self.skip_ws()
   if self.peek() == '^' {
+    self.push_depth()
     self.pos += 1
-    Binary(Pow, left, self.parse_power())
+    let right = self.parse_power()
+    self.pop_depth()
+    Binary(Pow, left, right)
   } else {
     left
   }
@@ -354,7 +380,12 @@ fn Parser::parse_compare(self : Parser) -> Expr raise ParseError {
     None
   }
   match op {
-    Some(op) => Binary(op, expr, self.parse_compare())
+    Some(op) => {
+      self.push_depth()
+      let right = self.parse_compare()
+      self.pop_depth()
+      Binary(op, expr, right)
+    }
     None => expr
   }
 }
@@ -363,12 +394,43 @@ fn Parser::parse_expr(self : Parser) -> Expr raise ParseError {
   self.parse_compare()
 }
 
+fn validate_ast_depth(expr : Expr, offset : Int) -> Unit raise ParseError {
+  let stack : Array[(Expr, Int)] = [(expr, 1)]
+  while true {
+    match stack.pop() {
+      None => return
+      Some((current, depth)) => {
+        if depth > max_formula_depth { raise ParseError::Failure("formula AST too deep", offset) }
+        match current {
+          Literal(_) => ()
+          Ref(_) => ()
+          Unary(_, inner) => stack.push((inner, depth + 1))
+          Binary(_, left, right) => {
+            stack.push((left, depth + 1))
+            stack.push((right, depth + 1))
+          }
+          Call(_, args) => for arg in args { stack.push((arg, depth + 1)) }
+          Range(left, right) => {
+            stack.push((left, depth + 1))
+            stack.push((right, depth + 1))
+          }
+        }
+      }
+    }
+  }
+}
+
 pub fn parse_formula(input : String) -> Expr raise ParseError {
+  let input_chars = input.to_array()
+  if input_chars.length() > max_formula_chars {
+    raise ParseError::Failure("formula too long", max_formula_chars)
+  }
   let text = if input.has_prefix("=") { input[1:] } else { input }
-  let parser = Parser::{ chars: text.to_array(), pos: 0 }
+  let parser = Parser::{ chars: text.to_array(), pos: 0, depth: 0 }
   let expr = parser.parse_expr()
   parser.skip_ws()
   if parser.pos != parser.chars.length() { raise parser.error("unexpected token") }
+  validate_ast_depth(expr, input_chars.length())
   expr
 }
 

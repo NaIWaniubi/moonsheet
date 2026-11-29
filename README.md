@@ -76,11 +76,11 @@ python -m http.server 8080
 
 主线程已重建 `web/main.wasm` 并复跑：旧 smoke、grid 5/5、xlsx 5/5 全部通过；真实浏览器财务/统计公式、依赖高亮与移动端布局也通过。详情见 `submission/EVIDENCE.md`。
 
-## 验证（v1 既有证据）
+## 验证
 
 | 检查 | 结果 |
 |---|---|
-| MoonBit 测试 | **21/21** |
+| MoonBit 测试 | **33/33** |
 | 函数注册表 | **204** 个唯一实现 |
 | openpyxl → MoonSheet | 压缩 xlsx、公式、单元格读取通过 |
 | MoonSheet → openpyxl | 公式与缓存值 42/63 读取通过 |
