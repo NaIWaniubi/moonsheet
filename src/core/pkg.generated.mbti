@@ -1,0 +1,218 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MoonBitNine/moonsheet/src/core"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/hashmap",
+}
+
+// Values
+pub fn chars_to_string(ArrayView[Char]) -> String
+
+pub fn col_name(Int32) -> String
+
+pub fn collect_refs(Expr) -> Array[RefExpr]
+
+pub fn format_formula(Expr) -> String
+
+pub fn parse_addr(String) -> CellAddr?
+
+pub fn parse_formula(String) -> Expr raise ParseError
+
+pub fn registry() -> @hashmap.HashMap[String, FunctionSpec]
+
+// Errors
+pub(all) suberror ParseError {
+  Failure(String, Int32)
+} derive(Eq, @debug.Debug)
+pub fn ParseError::equal(Self, Self) -> Bool
+pub fn ParseError::not_equal(Self, Self) -> Bool
+pub fn ParseError::output(Self, &Logger) -> Unit
+pub fn ParseError::to_repr(Self) -> @debug.Repr
+pub fn ParseError::to_string(Self) -> String
+pub impl Show for ParseError
+
+pub(all) suberror SheetError {
+  Parse(ParseError)
+  SheetNotFound(String)
+  InvalidCell(String)
+} derive(Eq, @debug.Debug)
+pub fn SheetError::equal(Self, Self) -> Bool
+pub fn SheetError::not_equal(Self, Self) -> Bool
+pub fn SheetError::output(Self, &Logger) -> Unit
+pub fn SheetError::to_repr(Self) -> @debug.Repr
+pub fn SheetError::to_string(Self) -> String
+pub impl Show for SheetError
+
+pub(all) suberror SpreadsheetError {
+  Null
+  Div0
+  Value
+  Ref
+  Name
+  Num
+  NA
+  GettingData
+  CircularRef
+} derive(Eq, @debug.Debug)
+pub fn SpreadsheetError::equal(Self, Self) -> Bool
+pub fn SpreadsheetError::not_equal(Self, Self) -> Bool
+pub fn SpreadsheetError::output(Self, &Logger) -> Unit
+pub fn SpreadsheetError::parse(String) -> Self?
+pub fn SpreadsheetError::to_repr(Self) -> @debug.Repr
+pub fn SpreadsheetError::to_string(Self) -> String
+pub impl Show for SpreadsheetError
+
+// Types and methods
+pub(all) enum BinaryOp {
+  Add
+  Sub
+  Mul
+  Div
+  Pow
+  Concat
+  Eq
+  Ne
+  Lt
+  Le
+  Gt
+  Ge
+} derive(Eq, @debug.Debug)
+pub fn BinaryOp::equal(Self, Self) -> Bool
+pub fn BinaryOp::not_equal(Self, Self) -> Bool
+pub fn BinaryOp::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Cell {
+  addr : CellAddr
+  formula : String?
+  value : CellValue
+} derive(Eq, @debug.Debug)
+pub fn Cell::equal(Self, Self) -> Bool
+pub fn Cell::not_equal(Self, Self) -> Bool
+pub fn Cell::to_repr(Self) -> @debug.Repr
+
+pub(all) struct CellAddr {
+  col : Int32
+  row : Int32
+} derive(Eq, @debug.Debug)
+pub fn CellAddr::equal(Self, Self) -> Bool
+pub fn CellAddr::key(Self) -> String
+pub fn CellAddr::not_equal(Self, Self) -> Bool
+pub fn CellAddr::to_repr(Self) -> @debug.Repr
+
+pub(all) enum CellValue {
+  Blank
+  Number(Double)
+  Text(String)
+  Bool(Bool)
+  Error(SpreadsheetError)
+} derive(Eq, @debug.Debug)
+pub fn CellValue::equal(Self, Self) -> Bool
+pub fn CellValue::is_error(Self) -> Bool
+pub fn CellValue::not_equal(Self, Self) -> Bool
+pub fn CellValue::to_bool(Self) -> Bool raise SpreadsheetError
+pub fn CellValue::to_number(Self) -> Double raise SpreadsheetError
+pub fn CellValue::to_repr(Self) -> @debug.Repr
+pub fn CellValue::to_text(Self) -> String
+
+pub(all) enum Expr {
+  Literal(CellValue)
+  Ref(RefExpr)
+  Unary(UnaryOp, Expr)
+  Binary(BinaryOp, Expr, Expr)
+  Call(String, Array[Expr])
+  Range(Expr, Expr)
+} derive(Eq, @debug.Debug)
+pub fn Expr::equal(Self, Self) -> Bool
+pub fn Expr::not_equal(Self, Self) -> Bool
+pub fn Expr::to_repr(Self) -> @debug.Repr
+
+pub(all) struct FunctionArg {
+  values : Array[CellValue]
+  rows : Int32
+  cols : Int32
+} derive(@debug.Debug)
+pub fn FunctionArg::to_repr(Self) -> @debug.Repr
+
+pub(all) struct FunctionSpec {
+  name : String
+  min_args : Int32
+  max_args : Int32
+  eval : (Array[FunctionArg]) -> CellValue
+} derive(@debug.Debug)
+pub fn FunctionSpec::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Graph {
+  nodes : Array[String]
+  edges : Array[(String, String)]
+} derive(Eq, @debug.Debug)
+pub fn Graph::equal(Self, Self) -> Bool
+pub fn Graph::not_equal(Self, Self) -> Bool
+pub fn Graph::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Parser {
+  chars : Array[Char]
+  mut pos : Int32
+}
+
+pub(all) struct RefExpr {
+  sheet : String?
+  col : Int32
+  row : Int32
+} derive(Eq, @debug.Debug)
+pub fn RefExpr::equal(Self, Self) -> Bool
+pub fn RefExpr::not_equal(Self, Self) -> Bool
+pub fn RefExpr::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Sheet {
+  name : String
+  rows : Int32
+  cols : Int32
+  mut cells : @hashmap.HashMap[String, Cell]
+  mut order : Array[String]
+} derive(@debug.Debug)
+pub fn Sheet::clear(Self) -> Unit
+pub fn Sheet::get(Self, CellAddr) -> CellValue
+pub fn Sheet::new(String, Int32, Int32) -> Self
+pub fn Sheet::set(Self, CellAddr, String?, CellValue) -> Unit raise SpreadsheetError
+pub fn Sheet::to_repr(Self) -> @debug.Repr
+
+pub(all) enum UnaryOp {
+  Plus
+  Neg
+  Percent
+} derive(Eq, @debug.Debug)
+pub fn UnaryOp::equal(Self, Self) -> Bool
+pub fn UnaryOp::not_equal(Self, Self) -> Bool
+pub fn UnaryOp::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Workbook {
+  mut sheets : @hashmap.HashMap[String, Sheet]
+  mut sheet_order : Array[String]
+  active_sheet : String
+  mut dependencies : @hashmap.HashMap[String, Array[String]]
+  mut dependents : @hashmap.HashMap[String, Array[String]]
+  mut dirty : Array[String]
+  mut visiting : Array[String]
+  functions : @hashmap.HashMap[String, FunctionSpec]
+} derive(@debug.Debug)
+pub fn Workbook::add_sheet(Self, String, Int32, Int32) -> Unit raise SheetError
+pub fn Workbook::cell_formula(Self, String, String) -> String?
+pub fn Workbook::dependency_graph(Self) -> Graph
+pub fn Workbook::eval_cell(Self, String) -> CellValue
+pub fn Workbook::get(Self, String, String) -> CellValue
+pub fn Workbook::get_sheet(Self, String) -> Sheet raise SheetError
+pub fn Workbook::new() -> Self
+pub fn Workbook::recalculate(Self, Array[String]) -> Array[CellValue]
+pub fn Workbook::recalculate_all(Self) -> Array[CellValue]
+pub fn Workbook::set_bool(Self, String, String, Bool) -> Unit raise SheetError
+pub fn Workbook::set_formula(Self, String, String, String) -> Unit raise SheetError
+pub fn Workbook::set_number(Self, String, String, Double) -> Unit raise SheetError
+pub fn Workbook::set_text(Self, String, String, String) -> Unit raise SheetError
+pub fn Workbook::set_value(Self, String, String, CellValue) -> Unit raise SheetError
+pub fn Workbook::sheet_names(Self) -> Array[String]
+pub fn Workbook::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
