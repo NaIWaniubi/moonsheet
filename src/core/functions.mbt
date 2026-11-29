@@ -315,6 +315,7 @@ let function_specs : Array[FunctionSpec] = [
 pub fn registry() -> @hashmap.HashMap[String, FunctionSpec] {
   let map : @hashmap.HashMap[String, FunctionSpec] = @hashmap.HashMap([])
   for spec in function_specs { map.set(spec.name, spec) }
+  for spec in extended_function_specs() { map.set(spec.name, spec) }
   map
 }
 

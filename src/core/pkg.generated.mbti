@@ -13,6 +13,8 @@ pub fn col_name(Int32) -> String
 
 pub fn collect_refs(Expr) -> Array[RefExpr]
 
+pub fn extended_function_specs() -> Array[FunctionSpec]
+
 pub fn format_formula(Expr) -> String
 
 pub fn parse_addr(String) -> CellAddr?
