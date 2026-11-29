@@ -81,3 +81,4 @@ node test/web_xlsx_contract.mjs
 - 真实浏览器：财务模型净利润 255,000，依赖 B6/B7；统计平均值 147；公式错误 0；移动端溢出 0，控制台错误 0。
 - 修复：grid 指标改为统计工作簿全部错误单元格，循环引用不再只计重算根节点。
 - 原始证据：`evidence/dependency-lab-browser.json`、`dependency-lab-desktop.png`、`dependency-lab-mobile.png`。
+- 最终提交 clean clone：update/check/test 21/21/native/WASM/Node grid 5/5 + xlsx 5/5/crosscheck 4/4 全部通过。
