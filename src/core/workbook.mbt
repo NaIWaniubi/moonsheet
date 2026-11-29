@@ -24,6 +24,7 @@ pub(all) struct Workbook {
   mut dependencies : @hashmap.HashMap[String, Array[String]]
   mut dependents : @hashmap.HashMap[String, Array[String]]
   mut dirty : Array[String]
+  mut dirty_set : @hashmap.HashMap[String, Bool]
   mut visiting : Array[String]
   functions : @hashmap.HashMap[String, FunctionSpec]
 } derive(Debug)
@@ -95,6 +96,7 @@ pub fn Workbook::new() -> Workbook {
     dependencies: @hashmap.HashMap([]),
     dependents: @hashmap.HashMap([]),
     dirty: [],
+    dirty_set: @hashmap.HashMap([]),
     visiting: [],
     functions: registry(),
   }
@@ -106,6 +108,7 @@ pub fn Workbook::reset(self : Workbook) -> Unit {
   self.dependencies.clear()
   self.dependents.clear()
   self.dirty = []
+  self.dirty_set.clear()
   self.visiting = []
 }
 
@@ -156,7 +159,10 @@ fn Workbook::mark_dirty(self : Workbook, key : String) -> Unit {
     index += 1
     if seen.contains(current) { continue }
     seen.push(current)
-    add_unique(self.dirty, current)
+    if !self.dirty_set.contains(current) {
+      self.dirty_set.set(current, true)
+      self.dirty.push(current)
+    }
     match self.dependents.get(current) {
       Some(users) => for user in users { queue.push(user) }
       None => ()
@@ -359,38 +365,60 @@ fn Workbook::eval_call(self : Workbook, current_sheet : String, name : String, a
 
 pub fn Workbook::eval_cell(self : Workbook, key : String) -> CellValue {
   if self.visiting.contains(key) { return Error(CircularRef) }
-  let (sheet_name, addr) = match split_key(key) { Some(parts) => parts; None => return Error(Ref) }
-  let sheet = match self.sheets.get(sheet_name) { Some(sheet) => sheet; None => return Error(Ref) }
-  let cell = match sheet.cells.get(addr.key()) { Some(cell) => cell; None => {
-    self.dirty = self.dirty.filter(fn(item) { item != key })
-    return Blank
-  } }
+  let (sheet_name, addr) = match split_key(key) {
+    Some(parts) => parts
+    None => { self.dirty_set.remove(key); return Error(Ref) }
+  }
+  let sheet = match self.sheets.get(sheet_name) {
+    Some(sheet) => sheet
+    None => { self.dirty_set.remove(key); return Error(Ref) }
+  }
+  let cell = match sheet.cells.get(addr.key()) {
+    Some(cell) => cell
+    None => { self.dirty_set.remove(key); return Blank }
+  }
   match cell.formula {
     None => {
-      self.dirty = self.dirty.filter(fn(item) { item != key })
+      self.dirty_set.remove(key)
       cell.value
     }
     Some(formula) => {
-      if !self.dirty.contains(key) { return cell.value }
-      let expr = parse_formula(formula) catch { _ => return Error(Name) }
+      if !self.dirty_set.contains(key) { return cell.value }
+      let expr = parse_formula(formula) catch { _ =>
+        {
+          sheet.set(addr, Some(formula), Error(Name)) catch { _ => () }
+          self.dirty_set.remove(key)
+          return Error(Name)
+        }
+      }
       self.visiting.push(key)
       let value = self.eval_expr(sheet_name, expr) catch { error => Error(error) }
       let _ = self.visiting.pop()
       sheet.set(addr, Some(formula), value) catch { _ => () }
-      self.dirty = self.dirty.filter(fn(item) { item != key })
+      self.dirty_set.remove(key)
       value
     }
   }
 }
 
 pub fn Workbook::recalculate(self : Workbook, dirty : Array[String]) -> Array[CellValue] {
-  for key in dirty { add_unique(self.dirty, key) }
-  let evaluated : Array[String] = []
-  while self.dirty.length() > 0 {
-    let key = self.dirty[0]
-    evaluated.push(key)
-    let _ = self.eval_cell(key)
+  for key in dirty {
+    if !self.dirty_set.contains(key) {
+      self.dirty_set.set(key, true)
+      self.dirty.push(key)
+    }
   }
+  let evaluated : Array[String] = []
+  let mut index = 0
+  while index < self.dirty.length() {
+    let key = self.dirty[index]
+    index += 1
+    if self.dirty_set.contains(key) {
+      evaluated.push(key)
+      let _ = self.eval_cell(key)
+    }
+  }
+  self.dirty = self.dirty.filter(fn(key) { self.dirty_set.contains(key) })
   let errors : Array[CellValue] = []
   for key in evaluated {
     match split_key(key) {

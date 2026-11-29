@@ -1,0 +1,38 @@
+{
+  "cells": 100000,
+  "runs": 5,
+  "median_elapsed_us": 1484102,
+  "median_cells_per_second": 67380.81344813228,
+  "samples": [
+    {
+      "cells": 100000,
+      "errors": 0,
+      "elapsed_us": 1463991.5999999999,
+      "cells_per_second": 68306.40285094532
+    },
+    {
+      "cells": 100000,
+      "errors": 0,
+      "elapsed_us": 1484102,
+      "cells_per_second": 67380.81344813228
+    },
+    {
+      "cells": 100000,
+      "errors": 0,
+      "elapsed_us": 1455787.7,
+      "cells_per_second": 68691.33459500998
+    },
+    {
+      "cells": 100000,
+      "errors": 0,
+      "elapsed_us": 1497901.8,
+      "cells_per_second": 66760.05062548158
+    },
+    {
+      "cells": 100000,
+      "errors": 0,
+      "elapsed_us": 1559204.4000000001,
+      "cells_per_second": 64135.273091840936
+    }
+  ]
+}

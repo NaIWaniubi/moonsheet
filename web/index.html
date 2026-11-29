@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoonSheet — WASM 公式引擎</title>
+  <style>
+    :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:32px;font:16px/1.6 system-ui,sans-serif;background:#08111f;color:#e8eefc}main{max-width:980px;margin:auto}h1{margin:8px 0}.badge{color:#71e2bd;font-size:14px;letter-spacing:.04em}.card{margin-top:24px;padding:22px;border:1px solid #36507f;border-radius:16px;background:#111a30}label{display:block;margin:8px 0;color:#b9c8e8}input,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #36507f;background:#0b1224;color:#e8eefc}input{width:100%;margin:6px 0 12px}button{background:#6c8cff;color:#07102a;border:0;font-weight:700;cursor:pointer;margin-right:8px}pre{white-space:pre-wrap;color:#a9bce0;max-height:360px;overflow:auto}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #36507f;padding:12px;text-align:left}th{color:#8fa4c9;font-weight:600}td.formula{background:#17264a;color:#8fb0ff}td.result{background:#12352f;color:#71e2bd;font-weight:700}.hint{color:#8fa4c9;font-size:14px}
+  </style>
+</head>
+<body><main>
+  <span class="badge">纯 MoonBit · 208 函数 · 增量重算 · xlsx 子集</span>
+  <h1>MoonSheet 公式工作台</h1>
+  <p>编辑公式后，MoonBit WASM 核心会重新解析 AST、更新依赖并计算 D1。A1 与 B1 是固定输入。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+      <tbody><tr><th>1</th><td>3</td><td>42</td><td></td><td class="result" id="d1">就绪</td></tr></tbody>
+    </table>
+    <label for="formula">D1 公式</label>
+    <input id="formula" value="=A1*B1+SUM(1,2,3)" spellcheck="false">
+    <button id="run">在 WASM 中重算</button>
+    <pre id="output">ready</pre>
+    <p class="hint">支持 A1 引用、算术、比较、区间、208 个函数与 Excel 错误值。浏览器不实现计算语义。</p>
+  </div>
+</main>
+<script type="module">
+  import { createRuntime } from "./runtime.js";
+  const module = await WebAssembly.compile(await (await fetch("./main.wasm")).arrayBuffer());
+  const runtime = createRuntime(module);
+  const hex = (text) => new TextEncoder().encode(text).reduce((s, b) => s + b.toString(16).padStart(2, "0"), "");
+  const output = document.querySelector("#output");
+  document.querySelector("#run").addEventListener("click", () => {
+    const formula = document.querySelector("#formula").value;
+    try {
+      const result = JSON.parse(runtime.run(["moonsheet-web", "eval", hex(formula)]).stdout);
+      output.textContent = JSON.stringify(result, null, 2);
+      document.querySelector("#d1").textContent = result.value ?? result.error ?? "";
+    } catch (error) {
+      output.textContent = String(error);
+    }
+  });
+</script>
+</body></html>

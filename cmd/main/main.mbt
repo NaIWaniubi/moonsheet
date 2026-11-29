@@ -149,6 +149,8 @@ fn command_bench(args : Array[String]) -> Unit {
   let cells = @string.parse_int(text) catch { _ => fail("--cells must be an integer") }
   if cells <= 0 { fail("--cells must be positive") }
   let book = @core.Workbook::new()
+  book.reset()
+  book.add_sheet("Sheet1", cells + 1, 1) catch { error => fail(error.to_string()) }
   let clock = @bench.monotonic_clock_start()
   for i in 0..<cells {
     let address = @core.col_name(0) + (i + 1).to_string()

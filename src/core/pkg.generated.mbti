@@ -195,6 +195,7 @@ pub(all) struct Workbook {
   mut dependencies : @hashmap.HashMap[String, Array[String]]
   mut dependents : @hashmap.HashMap[String, Array[String]]
   mut dirty : Array[String]
+  mut dirty_set : @hashmap.HashMap[String, Bool]
   mut visiting : Array[String]
   functions : @hashmap.HashMap[String, FunctionSpec]
 } derive(@debug.Debug)
@@ -207,6 +208,7 @@ pub fn Workbook::get_sheet(Self, String) -> Sheet raise SheetError
 pub fn Workbook::new() -> Self
 pub fn Workbook::recalculate(Self, Array[String]) -> Array[CellValue]
 pub fn Workbook::recalculate_all(Self) -> Array[CellValue]
+pub fn Workbook::reset(Self) -> Unit
 pub fn Workbook::set_bool(Self, String, String, Bool) -> Unit raise SheetError
 pub fn Workbook::set_formula(Self, String, String, String) -> Unit raise SheetError
 pub fn Workbook::set_number(Self, String, String, Double) -> Unit raise SheetError
