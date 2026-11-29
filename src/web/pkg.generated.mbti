@@ -1,11 +1,41 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "MoonBitNine/moonsheet/src/web"
 
+import {
+  "MoonBitNine/moonsheet/src/core",
+}
+
 // Values
+pub fn decode_hex(String) -> Bytes?
+
+pub fn encode_hex(Bytes) -> String
+
+pub fn error_json(String) -> String
+
+pub fn grid_json(String) -> String
+
+pub fn option_string_json(String?) -> Json
+
+pub fn value_json(@core.CellValue) -> Json
+
+pub fn xlsx_read_json(Bytes) -> String
+
+pub fn xlsx_write_json(String) -> String
 
 // Errors
+pub(all) suberror GridError {
+  Invalid(String)
+}
+pub fn GridError::output(Self, &Logger) -> Unit
+pub fn GridError::to_string(Self) -> String
+pub impl Show for GridError
 
 // Types and methods
+type GridCellInput
+
+type GridSheetInput
+
+type RecalcMetrics
 
 // Type aliases
 

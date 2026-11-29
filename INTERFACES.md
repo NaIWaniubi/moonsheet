@@ -1,4 +1,4 @@
-# MoonSheet 接口契约（v1）
+# MoonSheet 接口契约（v2）
 
 ## 核心（`@moonsheet.core`）
 
@@ -67,6 +67,9 @@ pub fn Workbook::recalculate(self : Workbook, dirty : Array[String]) -> Array[Ce
 pub fn Workbook::recalculate_all(self : Workbook) -> Array[CellValue]
 pub fn Workbook::get(self : Workbook, sheet : String, cell : String) -> CellValue
 pub fn Workbook::dependency_graph(self : Workbook) -> Graph
+pub fn Workbook::dependencies_of(self : Workbook, sheet : String, cell : String) -> Array[String]
+pub fn Workbook::dependents_of(self : Workbook, sheet : String, cell : String) -> Array[String]
+pub fn Workbook::dirty_cells(self : Workbook) -> Array[String]
 ```
 
 公式以 `=` 开头；环返回 `#CIRC!`，未知名返回 `#NAME?`，除零返回 `#DIV/0!`，越界返回 `#REF!`。重算只处理脏单元及其依赖者。
@@ -118,9 +121,56 @@ JSON 工作簿格式：
 {"sheets":[{"name":"Sheet1","cells":[{"cell":"A1","value":1},{"cell":"A2","formula":"=A1*2","value":null}]}]}
 ```
 
-## WASM
+## WASM 无状态协议（v2）
 
-`moonsheet-web eval FORMULA_HEX` 在固定 A1=3、B1=42 的工作簿中计算公式并输出 JSON；`moonsheet-web xlsx XLSX_HEX` 在 WASM 中读取 xlsx 并输出摘要。浏览器只负责公式栏与结果展示。
+```text
+moonsheet-web grid GRID_JSON
+moonsheet-web xlsx-read XLSX_HEX
+moonsheet-web xlsx-write GRID_JSON
+moonsheet-web eval FORMULA_HEX       # 旧协议，保持兼容
+moonsheet-web xlsx XLSX_HEX           # 旧协议，保持兼容
+```
+
+`GRID_JSON` 支持单表与多表：
+
+```json
+{"cells":[{"addr":"A1","value":2},{"addr":"B1","formula":"=A1*3"}]}
+```
+
+```json
+{"sheets":[{"name":"Data","cells":[{"addr":"A1","value":9}]},{"name":"Report","cells":[{"addr":"B2","formula":"=Data!A1*2"}]}]}
+```
+
+`grid` 与 `xlsx-read` 输出：
+
+```json
+{
+  "sheets": [{
+    "name": "Sheet1",
+    "cells": [{
+      "addr": "B1",
+      "formula": "=A1*3",
+      "value": 6,
+      "error": null,
+      "dependencies": ["A1"],
+      "dependents": [],
+      "dirty": false,
+      "recalculated": true
+    }]
+  }],
+  "metrics": {
+    "dirtyBefore": 2,
+    "recalculated": 1,
+    "dirtyAfter": 0,
+    "errors": 0,
+    "durationMs": 0
+  }
+}
+```
+
+同表引用显示为 A1；跨表引用显示为 `Sheet!A1`。`xlsx-write` 输出 `{"xlsx":"<hex>","metrics":{...}}`，hex 只表示文件字节，不包含第二套 xlsx 实现。
+
+浏览器边界：只允许公式输入转换、选择/高亮/渲染、文件字节与 hex 转换；不得在 JavaScript 中解析公式、构建依赖图、重算或解释 OOXML。
 
 ## 数组函数边界
 

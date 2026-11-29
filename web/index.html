@@ -3,42 +3,168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MoonSheet — WASM 公式引擎</title>
-  <style>
-    :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:32px;font:16px/1.6 system-ui,sans-serif;background:#08111f;color:#e8eefc}main{max-width:980px;margin:auto}h1{margin:8px 0}.badge{color:#71e2bd;font-size:14px;letter-spacing:.04em}.card{margin-top:24px;padding:22px;border:1px solid #36507f;border-radius:16px;background:#111a30}label{display:block;margin:8px 0;color:#b9c8e8}input,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #36507f;background:#0b1224;color:#e8eefc}input{width:100%;margin:6px 0 12px}button{background:#6c8cff;color:#07102a;border:0;font-weight:700;cursor:pointer;margin-right:8px}pre{white-space:pre-wrap;color:#a9bce0;max-height:360px;overflow:auto}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #36507f;padding:12px;text-align:left}th{color:#8fa4c9;font-weight:600}td.formula{background:#17264a;color:#8fb0ff}td.result{background:#12352f;color:#71e2bd;font-weight:700}.hint{color:#8fa4c9;font-size:14px}
-  </style>
+  <meta name="description" content="MoonSheet 公式依赖实验室：用 MoonBit 核心解析公式、分析依赖、重算并读写 xlsx。">
+  <title>MoonSheet · 公式依赖实验室</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body><main>
-  <span class="badge">纯 MoonBit · 208 函数 · 增量重算 · xlsx 子集</span>
-  <h1>MoonSheet 公式工作台</h1>
-  <p>编辑公式后，MoonBit WASM 核心会重新解析 AST、更新依赖并计算 D1。A1 与 B1 是固定输入。</p>
-  <div class="card">
-    <table>
-      <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
-      <tbody><tr><th>1</th><td>3</td><td>42</td><td></td><td class="result" id="d1">就绪</td></tr></tbody>
-    </table>
-    <label for="formula">D1 公式</label>
-    <input id="formula" value="=A1*B1+SUM(1,2,3)" spellcheck="false">
-    <button id="run">在 WASM 中重算</button>
-    <pre id="output">ready</pre>
-    <p class="hint">支持 A1 引用、算术、比较、区间、208 个函数与 Excel 错误值。浏览器不实现计算语义。</p>
+<body>
+  <a class="skip-link" href="#workspace">跳到实验室</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="MoonSheet 首页">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-name">MoonSheet</span>
+        <span class="brand-edition">依赖实验室</span>
+      </a>
+      <div class="core-status" id="core-status" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="core-status-text">核心加载中</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-kicker">公式不是黑箱</p>
+          <h1 id="hero-title">让每一条公式，<br><em>都有迹可循。</em></h1>
+          <p class="hero-intro">选择单元格，沿着依赖链观察数据如何流动。解析、重算与 xlsx 读写全部由 MoonBit 核心完成。</p>
+        </div>
+        <div class="hero-diagram" aria-hidden="true">
+          <div class="diagram-node node-input">A1<span>输入</span></div>
+          <div class="diagram-link link-one"></div>
+          <div class="diagram-node node-formula">B1<span>=A1×3</span></div>
+          <div class="diagram-link link-two"></div>
+          <div class="diagram-node node-output">C1<span>结果</span></div>
+          <div class="diagram-caption">依赖即路径</div>
+        </div>
+      </section>
+
+      <section class="lab-layout" id="workspace" aria-label="公式依赖实验室">
+        <div class="workspace-main">
+          <div class="preset-bar" role="group" aria-label="预置公式表">
+            <button class="preset-button is-active" type="button" data-preset="finance" aria-pressed="true">财务模型</button>
+            <button class="preset-button" type="button" data-preset="stats" aria-pressed="false">统计洞察</button>
+            <button class="preset-button" type="button" data-preset="lookup" aria-pressed="false">智能查找</button>
+          </div>
+
+          <div class="workbook-card">
+            <div class="workbook-toolbar">
+              <div class="sheet-tools">
+                <label class="tool-label" for="sheet-select">工作表</label>
+                <select id="sheet-select" aria-label="选择工作表"></select>
+              </div>
+              <div class="file-tools">
+                <label class="button button-quiet file-button" for="xlsx-input">
+                  上传 xlsx
+                  <input id="xlsx-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                </label>
+                <button class="button button-quiet" id="download" type="button">下载 xlsx</button>
+                <button class="button button-primary" id="recalculate" type="button" disabled>重算</button>
+              </div>
+            </div>
+
+            <div class="formula-bar">
+              <label class="tool-label" for="cell-address">当前单元格</label>
+              <output class="address-badge" id="cell-address">A1</output>
+              <span class="formula-symbol" aria-hidden="true">fx</span>
+              <label class="sr-only" for="formula-input">公式栏</label>
+              <input id="formula-input" type="text" spellcheck="false" autocomplete="off" aria-describedby="formula-help">
+              <button class="button button-apply" id="apply-formula" type="button">应用</button>
+            </div>
+            <p class="formula-help" id="formula-help">双击单元格或按 Enter 编辑公式；Esc 取消。</p>
+
+            <div class="grid-frame">
+              <table class="grid" id="grid" aria-label="可编辑工作表">
+                <thead id="grid-head"></thead>
+                <tbody id="grid-body"></tbody>
+              </table>
+            </div>
+
+            <div class="grid-footer">
+              <div class="legend" aria-label="依赖高亮图例">
+                <span><i class="legend-dot selected"></i>已选</span>
+                <span><i class="legend-dot dependency"></i>依赖</span>
+                <span><i class="legend-dot dependent"></i>被依赖</span>
+                <span><i class="legend-dot error"></i>错误</span>
+              </div>
+              <span class="grid-hint">方向键移动 · Enter 编辑</span>
+            </div>
+          </div>
+
+          <section class="metrics" aria-label="重算指标">
+            <div class="metric"><span>重算前脏单元格</span><strong id="metric-dirty">—</strong></div>
+            <div class="metric"><span>核心重算单元格</span><strong id="metric-recalc">—</strong></div>
+            <div class="metric"><span>剩余脏单元格</span><strong id="metric-dirty-after">—</strong></div>
+            <div class="metric"><span>错误</span><strong id="metric-errors">—</strong></div>
+            <div class="metric"><span>核心耗时</span><strong id="metric-time">—</strong></div>
+          </section>
+        </div>
+
+        <aside class="side-panel" aria-label="单元格洞察">
+          <section class="lens-card" aria-labelledby="lens-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">依赖透镜</p>
+                <h2 id="lens-title">单元格 <span id="lens-address">A1</span></h2>
+              </div>
+              <span class="lens-orb" aria-hidden="true"></span>
+            </div>
+            <div class="selected-value">
+              <span>当前值</span>
+              <strong id="lens-value">—</strong>
+            </div>
+            <div class="formula-preview">
+              <span>公式</span>
+              <code id="lens-formula">—</code>
+            </div>
+            <div class="dependency-columns">
+              <div>
+                <h3>依赖 <span id="dependency-count">0</span></h3>
+                <div class="chip-list" id="dependency-list"></div>
+              </div>
+              <div>
+                <h3>被依赖 <span id="dependent-count">0</span></h3>
+                <div class="chip-list" id="dependent-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="error-card" aria-labelledby="error-title">
+            <div class="panel-heading compact">
+              <div>
+                <p class="panel-kicker">错误定位</p>
+                <h2 id="error-title">需要检查的单元格</h2>
+              </div>
+              <span class="error-count" id="error-count">0</span>
+            </div>
+            <div class="error-list" id="error-list">
+              <p class="empty-state">当前没有公式错误。</p>
+            </div>
+          </section>
+
+          <section class="core-card" aria-labelledby="core-title">
+            <details>
+              <summary>
+                <span>
+                  <span class="panel-kicker">核心输出</span>
+                  <strong id="core-title">查看本轮 JSON</strong>
+                </span>
+                <span class="summary-mark" aria-hidden="true">+</span>
+              </summary>
+              <pre id="core-output" tabindex="0">等待核心重算…</pre>
+            </details>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>MoonSheet · 纯 MoonBit 公式内核</span>
+      <span>浏览器只传递输入与字节，不实现公式、依赖或 xlsx 语义。</span>
+    </footer>
   </div>
-</main>
-<script type="module">
-  import { createRuntime } from "./runtime.js";
-  const module = await WebAssembly.compile(await (await fetch("./main.wasm")).arrayBuffer());
-  const runtime = createRuntime(module);
-  const hex = (text) => new TextEncoder().encode(text).reduce((s, b) => s + b.toString(16).padStart(2, "0"), "");
-  const output = document.querySelector("#output");
-  document.querySelector("#run").addEventListener("click", () => {
-    const formula = document.querySelector("#formula").value;
-    try {
-      const result = JSON.parse(runtime.run(["moonsheet-web", "eval", hex(formula)]).stdout);
-      output.textContent = JSON.stringify(result, null, 2);
-      document.querySelector("#d1").textContent = result.value ?? result.error ?? "";
-    } catch (error) {
-      output.textContent = String(error);
-    }
-  });
-</script>
-</body></html>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

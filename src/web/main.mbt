@@ -1,45 +1,3 @@
-fn error_json(message : String) -> String {
-  let fields : Map[String, Json] = Map([])
-  fields["error"] = Json::string(message)
-  Json::object(fields).stringify()
-}
-
-fn nibble(char : Char) -> Int? {
-  let value = char.to_int()
-  if value >= 48 && value <= 57 { Some(value - 48) } else if value >= 97 && value <= 102 {
-    Some(value - 87)
-  } else if value >= 65 && value <= 70 {
-    Some(value - 55)
-  } else {
-    None
-  }
-}
-
-fn decode_hex(text : String) -> Bytes? {
-  let chars = text.to_array()
-  if chars.length() % 2 != 0 { return None }
-  let out : Array[Byte] = []
-  let mut i = 0
-  while i < chars.length() {
-    match (nibble(chars[i]), nibble(chars[i + 1])) {
-      (Some(high), Some(low)) => out.push(((high << 4) | low).to_byte())
-      _ => return None
-    }
-    i += 2
-  }
-  Some(Bytes::from_array(out[:]))
-}
-
-fn value_json(value : @core.CellValue) -> Json {
-  match value {
-    @core.Blank => Json::null()
-    @core.Number(number) => @json.to_json(number)
-    @core.Text(text) => Json::string(text)
-    @core.Bool(bool) => @json.to_json(bool)
-    @core.Error(error) => Json::string(error.to_string())
-  }
-}
-
 fn eval_formula(formula : String) -> String {
   let book = @core.Workbook::new()
   book.set_number("Sheet1", "A1", 3) catch { error => return error_json(error.to_string()) }
@@ -77,17 +35,32 @@ fn xlsx_summary(data : Bytes) -> String {
   Json::object(root).stringify(indent=2)
 }
 
+fn usage() -> String {
+  error_json("usage: moonsheet-web grid GRID_JSON | xlsx-read XLSX_HEX | xlsx-write GRID_JSON | eval FORMULA_HEX | xlsx XLSX_HEX")
+}
+
 fn main {
   let args = @env.args()
-  if args.length() < 3 || (args[1] != "eval" && args[1] != "xlsx") {
-    println(error_json("usage: moonsheet-web eval FORMULA_HEX | xlsx XLSX_HEX"))
+  if args.length() < 3 {
+    println(usage())
     return
   }
-  let data = match decode_hex(args[2]) { Some(data) => data; None => { println(error_json("invalid hex input")); return } }
-  if args[1] == "xlsx" {
-    println(xlsx_summary(data))
-  } else {
-    let formula = @utf8.decode(data) catch { _ => { println(error_json("formula is not UTF-8")); return } }
-    println(eval_formula(formula))
+  match args[1] {
+    "grid" => println(grid_json(args[2]))
+    "xlsx-write" => println(xlsx_write_json(args[2]))
+    "eval" => {
+      let data = match decode_hex(args[2]) { Some(data) => data; None => { println(error_json("invalid hex input")); return } }
+      let formula = @utf8.decode(data) catch { _ => { println(error_json("formula is not UTF-8")); return } }
+      println(eval_formula(formula))
+    }
+    "xlsx" => {
+      let data = match decode_hex(args[2]) { Some(data) => data; None => { println(error_json("invalid hex input")); return } }
+      println(xlsx_summary(data))
+    }
+    "xlsx-read" => {
+      let data = match decode_hex(args[2]) { Some(data) => data; None => { println(error_json("invalid hex input")); return } }
+      println(xlsx_read_json(data))
+    }
+    _ => println(usage())
   }
 }

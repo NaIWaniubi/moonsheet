@@ -459,6 +459,39 @@ pub fn Workbook::dependency_graph(self : Workbook) -> Graph {
   Graph::{ nodes, edges }
 }
 
+/// 返回当前仍被标记为脏的单元格键快照，供协议层报告真实重算状态。
+pub fn Workbook::dirty_cells(self : Workbook) -> Array[String] {
+  let out : Array[String] = []
+  for key in self.dirty {
+    if self.dirty_set.contains(key) { out.push(key) }
+  }
+  out
+}
+
+/// 返回指定单元格的直接前驱引用快照。
+pub fn Workbook::dependencies_of(self : Workbook, sheet : String, cell : String) -> Array[String] {
+  let addr = match parse_addr(cell) { Some(addr) => addr; None => return [] }
+  let key = cell_key(sheet, addr)
+  let out : Array[String] = []
+  match self.dependencies.get(key) {
+    Some(refs) => for reference in refs { out.push(reference) }
+    None => ()
+  }
+  out
+}
+
+/// 返回指定单元格的直接被依赖者快照。
+pub fn Workbook::dependents_of(self : Workbook, sheet : String, cell : String) -> Array[String] {
+  let addr = match parse_addr(cell) { Some(addr) => addr; None => return [] }
+  let key = cell_key(sheet, addr)
+  let out : Array[String] = []
+  match self.dependents.get(key) {
+    Some(users) => for user in users { out.push(user) }
+    None => ()
+  }
+  out
+}
+
 pub fn Workbook::cell_formula(self : Workbook, sheet : String, cell : String) -> String? {
   let addr = match parse_addr(cell) { Some(addr) => addr; None => return None }
   let sheet = match self.sheets.get(sheet) { Some(sheet) => sheet; None => return None }

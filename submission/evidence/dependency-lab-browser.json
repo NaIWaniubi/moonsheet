@@ -1,0 +1,16 @@
+{
+  "finance_net_profit": "255000",
+  "finance_dependencies": [
+    "B6",
+    "B7"
+  ],
+  "stats_average": "147",
+  "formula_errors": 0,
+  "mobile_overflow_px": 0,
+  "console_errors": [],
+  "page_errors": [],
+  "screenshots": [
+    "submission/evidence/dependency-lab-desktop.png",
+    "submission/evidence/dependency-lab-mobile.png"
+  ]
+}

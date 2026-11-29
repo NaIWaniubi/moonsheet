@@ -8,8 +8,10 @@ Date: 2026-11-29. Toolchain: MoonBit 0.1.20261023 (3778465), Windows 10.0.22631 
 | Tests | `moon test -j 1` | 21/21 passed |
 | Function registry | `moonsheet functions` / registry test | 204 unique implementations |
 | Native | `moon build --target native --release cmd/main` | passed |
-| WASM | `bash web/build.sh` | passed, 240,865 bytes |
+| WASM | `bash web/build.sh` | passed, 275,155 bytes |
 | WASM smoke | `node test/web_node_check.mjs` | D1=126, SUM=6 |
+| v2 grid/xlsx contracts | `node test/web_grid_contract.mjs test/web_xlsx_contract.mjs` | 5/5 + 5/5 passed |
+| Browser dependency lab | `python -I test/web_ui_smoke.py` | finance 255000; stats 147; mobile overflow 0 |
 | Browser demo | local HTTP + real browser click | D1=132 rendered; `web-demo.png` captured |
 | Formula cross-check | Python expected values | GCD/MEDIAN/STDEV/CORREL/TEXTJOIN/PMT/DATE/EDATE/VLOOKUP passed |
 | openpyxl → MoonSheet | compressed xlsx read | values and formulas passed |
@@ -38,3 +40,44 @@ Raw logs are under `submission/evidence/`: `check.log`, `test.log`, `native.log`
 - 外部对拍与专项回归重新执行通过。
 - 使用新的 `git clone --no-hardlinks` 从最终提交重新构建，`moon update`、check、test、native、WASM 与 smoke 全部通过。
 - 原始日志：`evidence/final-gates.log`、`evidence/final-external.log`、`evidence/final-clean-clone.log`。
+
+## 公式依赖实验室 v2（2026-11-30）
+
+### 已执行的真实证据
+
+| 检查 | 命令 | 实际结果 |
+|---|---|---|
+| grid 契约红灯 | `node test/web_grid_contract.mjs` | `2 passed, 3 failed`；旧 eval 兼容与无效输入通过，grid 三项因旧 WASM 无 `sheets` 输出而失败 |
+| xlsx 契约红灯 | `node test/web_xlsx_contract.mjs` | `2 passed, 3 failed`；旧 xlsx 兼容与无效 hex 通过，xlsx-read/xlsx-write 三项因旧 WASM 不支持新协议而失败 |
+| Node 语法 | `node --check web/app.js` 等 4 个文件 | 全部通过 |
+| UI 静态契约 | `grep` 检查中文 lang、三类预置、焦点、reduced-motion、移动端 clip | 全部命中 |
+| 外部 CDN 扫描 | `grep -R 'https?://' web --include=*.html --include=*.css --include=*.js` | 无外部 URL |
+
+完整红灯原文与断点说明见 `.team/board.md`。本轮遵守构建禁令，未运行 `moon check/test/build` 或 `bash web/build.sh`，因此没有 v2 绿灯声明。
+
+### 主线程待执行
+
+```bash
+bash web/build.sh
+node test/web_node_check.mjs
+node test/web_grid_contract.mjs
+node test/web_xlsx_contract.mjs
+```
+
+预期契约：grid 5 项、xlsx 5 项全部通过；旧 eval/xlsx 协议保持兼容。浏览器需在本地 HTTP 环境检查桌面与 375px 移动端无横向溢出、键盘焦点、错误定位与 xlsx 上传/下载。
+
+### v2 风险边界
+
+- 新 MoonBit 源码尚未在本轮编译，主线程构建可能暴露类型或接口细节问题。
+- xlsx 仍是项目既有子集，不宣称 LibreOffice 全兼容。
+- 浏览器 UI 尚未在本轮真实渲染验证；静态检查不能替代视觉与交互 smoke。
+
+## 主线程最终验收（2026-11-30）
+
+- `moon check --deny-warn` 通过；`moon test -j 1` 21/21 通过。
+- native release 与 WASM 构建通过，staged `web/main.wasm` 275,155 字节。
+- Node：旧 smoke、grid 5/5、xlsx 5/5 全部通过。
+- 外部对拍：公式、openpyxl 双向与 mutation smoke 4/4 组通过。
+- 真实浏览器：财务模型净利润 255,000，依赖 B6/B7；统计平均值 147；公式错误 0；移动端溢出 0，控制台错误 0。
+- 修复：grid 指标改为统计工作簿全部错误单元格，循环引用不再只计重算根节点。
+- 原始证据：`evidence/dependency-lab-browser.json`、`dependency-lab-desktop.png`、`dependency-lab-mobile.png`。

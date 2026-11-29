@@ -201,7 +201,10 @@ pub(all) struct Workbook {
 } derive(@debug.Debug)
 pub fn Workbook::add_sheet(Self, String, Int32, Int32) -> Unit raise SheetError
 pub fn Workbook::cell_formula(Self, String, String) -> String?
+pub fn Workbook::dependencies_of(Self, String, String) -> Array[String]
 pub fn Workbook::dependency_graph(Self) -> Graph
+pub fn Workbook::dependents_of(Self, String, String) -> Array[String]
+pub fn Workbook::dirty_cells(Self) -> Array[String]
 pub fn Workbook::eval_cell(Self, String) -> CellValue
 pub fn Workbook::get(Self, String, String) -> CellValue
 pub fn Workbook::get_sheet(Self, String) -> Sheet raise SheetError
