@@ -1,9 +1,9 @@
-clone=/tmp/tmp.Mnmr9lkgxG/moonsheet
+clone=/tmp/tmp.I7EC6VnDSw/moonsheet
 moon 0.1.20261023 (3778465 2026-10-23)
 
 Feature flags enabled: rr_moon_mod,rr_moon_pkg
 Using cached moonbitlang/x@0.5.6
-Finished. moon: ran 15 tasks, now up to date
+Finished. moon: ran 21 tasks, now up to date
 fs_native.c
 backtrace.c
 c_buffer.c
@@ -30,49 +30,53 @@ utf.c
 watch_inotify.c
 watch_kqueue.c
 watch_windows.c
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\core\core.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\core\core.internal_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\web\web.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\web\web.internal_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.exp
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.exp
-Total tests: 14, passed: 14, failed: 0.
-epoll.c
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\core\core.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\core\core.internal_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\formula\formula.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\formula\formula.internal_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\functions\functions.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\functions\functions.internal_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\formula\formula.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\formula\formula.blackbox_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\functions\functions.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\functions\functions.blackbox_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\web\web.internal_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\web\web.internal_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.exp
+Total tests: 20, passed: 20, failed: 0.
 kqueue.c
-io_unix.c
 c_buffer.c
+epoll.c
+io_unix.c
 openssl.c
 runtime.c
-iocp.c
-fd_util.c
-event_bus.c
-env.c
-dir.c
-fs.c
 io_windows.c
+iocp.c
 fs_native.c
-process.c
-utf.c
+dir.c
+event_bus.c
+fs.c
+env.c
+fd_util.c
 watch_inotify.c
 watch_kqueue.c
 schannel.c
+process.c
+utf.c
 backtrace.c
-sync_io.c
-socket.c
 signal.c
+socket.c
 stdio.c
+sync_io.c
 thread_pool.c
 watch_windows.c
 main.c
-  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\release\build\cmd\main\main.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\release\build\cmd\main\main.exp
+  正在创建库 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\release\build\cmd\main\main.lib 和对象 C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\release\build\cmd\main\main.exp
 Finished. moon: ran 36 tasks, now up to date
 Artifacts:
-  MoonBitNine/moonsheet/cmd/main  native  C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\native\release\build\cmd\main\main.exe
+  MoonBitNine/moonsheet/cmd/main  native  C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\native\release\build\cmd\main\main.exe
 Finished. moon: ran 4 tasks, now up to date
 Artifacts:
-  MoonBitNine/moonsheet/src/web  wasm  C:\Users\chen\AppData\Local\Temp\tmp.Mnmr9lkgxG\moonsheet\_build\wasm\release\build\src\web\web.wasm
+  MoonBitNine/moonsheet/src/web  wasm  C:\Users\chen\AppData\Local\Temp\tmp.I7EC6VnDSw\moonsheet\_build\wasm\release\build\src\web\web.wasm
 staged web/main.wasm (240865 bytes)
 moonsheet wasm smoke: D1=126, SUM=6
 E:\Anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
