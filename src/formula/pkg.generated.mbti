@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MoonBitNine/moonsheet/src/formula"
+
+import {
+  "MoonBitNine/moonsheet/src/core",
+}
+
+// Values
+pub fn collect_refs(@core.Expr) -> Array[@core.RefExpr]
+
+pub fn format_formula(@core.Expr) -> String
+
+pub fn parse_formula(String) -> @core.Expr raise @core.ParseError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @core {type BinaryOp}
+
+pub using @core {type Expr}
+
+pub using @core {type ParseError}
+
+pub using @core {type RefExpr}
+
+pub using @core {type UnaryOp}
+
+// Traits

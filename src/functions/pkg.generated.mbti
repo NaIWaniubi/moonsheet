@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "MoonBitNine/moonsheet/src/functions"
+
+import {
+  "MoonBitNine/moonsheet/src/core",
+  "moonbitlang/core/hashmap",
+}
+
+// Values
+pub fn registry() -> @hashmap.HashMap[String, @core.FunctionSpec]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @core {type FunctionArg}
+
+pub using @core {type FunctionSpec}
+
+// Traits
