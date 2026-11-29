@@ -1,3 +1,7 @@
 test "functions compatibility package exposes the full registry" {
-  assert_eq(@functions.registry().length(), 208)
+  let functions = @functions.registry()
+  assert_eq(functions.length(), 204)
+  for name in ["UNIQUE", "SORT", "FILTER", "SEQUENCE"] {
+    assert_eq(functions.contains(name), false)
+  }
 }

@@ -1,10 +1,32 @@
 test "function registry exposes at least 200 unique implementations" {
   let functions = @core.registry()
-  assert_eq(functions.length(), 208)
+  assert_eq(functions.length(), 204)
   assert_eq(functions.keys().to_array().length(), functions.length())
   for name in ["SUM", "GCD", "MEDIAN", "TEXTJOIN", "XLOOKUP", "DATE", "PMT"] {
     assert_eq(functions.contains(name), true)
   }
+  for name in ["UNIQUE", "SORT", "FILTER", "SEQUENCE"] {
+    assert_eq(functions.contains(name), false)
+  }
+}
+
+test "array-returning functions are rejected instead of returning scalar pseudo results" {
+  let book = @core.Workbook::new()
+  book.set_number("Sheet1", "A1", 3)
+  book.set_number("Sheet1", "A2", 1)
+  book.set_number("Sheet1", "A3", 2)
+  book.set_bool("Sheet1", "D1", false)
+  book.set_bool("Sheet1", "D2", true)
+  book.set_bool("Sheet1", "D3", true)
+  book.set_formula("Sheet1", "F1", "=UNIQUE(A1:A3)")
+  book.set_formula("Sheet1", "F2", "=SORT(A1:A3)")
+  book.set_formula("Sheet1", "F3", "=FILTER(A1:A3,D1:D3)")
+  book.set_formula("Sheet1", "F4", "=SEQUENCE(3,2)")
+  let _ = book.recalculate_all()
+  assert_eq(book.get("Sheet1", "F1"), @core.Error(@core.Name))
+  assert_eq(book.get("Sheet1", "F2"), @core.Error(@core.Name))
+  assert_eq(book.get("Sheet1", "F3"), @core.Error(@core.Name))
+  assert_eq(book.get("Sheet1", "F4"), @core.Error(@core.Name))
 }
 
 test "extended math, text, lookup, date, and financial functions evaluate" {

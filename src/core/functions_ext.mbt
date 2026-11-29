@@ -41,9 +41,11 @@ let ext_logical_names : Array[String] = ["XOR", "IFS", "SWITCH", "IFNA"]
 let ext_info_names : Array[String] = [
   "ISLOGICAL", "ISNONTEXT", "N", "NA", "TYPE", "ERROR.TYPE", "ISERR", "INFO", "CELL",
 ]
+// UNIQUE, SORT, FILTER, and SEQUENCE require array-valued results and spill
+// semantics, which the scalar v1 evaluator does not model. Keep them unregistered.
 let ext_lookup_names : Array[String] = [
   "VLOOKUP", "HLOOKUP", "INDEX", "MATCH", "CHOOSE", "XLOOKUP", "XMATCH",
-  "LOOKUP", "UNIQUE", "SORT", "FILTER", "SEQUENCE",
+  "LOOKUP",
 ]
 let ext_date_names : Array[String] = [
   "DATE", "YEAR", "MONTH", "DAY", "TIME", "HOUR", "MINUTE", "SECOND", "DATEVALUE", "TIMEVALUE", "TODAY", "NOW",
@@ -720,28 +722,6 @@ fn ext_lookup(name : String, args : Array[FunctionArg]) -> CellValue raise Sprea
       for value in args[1].values { if compare_values(value, key) <= 0 { result = value } else { break } }
       result
     }
-    "UNIQUE" => {
-      for i in 0..<args[0].values.length() {
-        let mut duplicate = false
-        for j in 0..<i { if compare_values(args[0].values[j], args[0].values[i]) == 0 { duplicate = true } }
-        if !duplicate { return args[0].values[i] }
-      }
-      Blank
-    }
-    "SORT" => {
-      let values = numbers([args[0]])
-      if values.length() == 0 { return Blank }
-      let ordered = sorted(values)
-      Number(ordered[0])
-    }
-    "FILTER" => {
-      for i in 0..<args[0].values.length() {
-        let include_value = if i < args[1].values.length() { args[1].values[i].to_bool() } else { false }
-        if include_value { return args[0].values[i] }
-      }
-      Error(NA)
-    }
-    "SEQUENCE" => if args.length() >= 2 { scalar(args, 1) } else { Number(1.0) }
     _ => raise Name
   }
 }
