@@ -31,3 +31,10 @@ Raw logs are under `submission/evidence/`: `check.log`, `test.log`, `native.log`
 - 移除 `UNIQUE`、`SORT`、`FILTER`、`SEQUENCE` 四个返回标量伪结果的实现；调用明确返回 `#NAME?`，不再冒充数组/spill 语义。
 - 注册表从 208 调整为 204，仍满足 200+ 唯一实现要求。
 - 回归：四个名字未注册且公式调用均为 `Error(Name)`，总测试 21/21。
+
+## 最终总验收（2026-11-30）
+
+- 审查修复后重新执行串行 `check --deny-warn`、`test -j 1`、native release、WASM 与 CLI help，全部通过。
+- 外部对拍与专项回归重新执行通过。
+- 使用新的 `git clone --no-hardlinks` 从最终提交重新构建，`moon update`、check、test、native、WASM 与 smoke 全部通过。
+- 原始日志：`evidence/final-gates.log`、`evidence/final-external.log`、`evidence/final-clean-clone.log`。
