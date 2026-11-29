@@ -1,0 +1,12 @@
+
+===== moonsheet =====
+Finished. moon: no work to do
+Total tests: 21, passed: 21, failed: 0.
+Finished. moon: no work to do
+Artifacts:
+  MoonBitNine/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.exe
+Finished. moon: ran 4 tasks, now up to date
+Artifacts:
+  MoonBitNine/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\wasm\release\build\src\web\web.wasm
+staged web/main.wasm (239411 bytes)
+moonsheet eval|recalc|xlsx2json|json2xlsx|bench|functions

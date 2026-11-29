@@ -1,0 +1,10 @@
+
+===== moonsheet =====
+E:\Anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+PASS formula-cases
+PASS openpyxl-to-moonsheet
+PASS moonsheet-to-openpyxl
+PASS mutation-smoke
+moonsheet crosscheck: 4/4 groups passed
+moonsheet wasm smoke: D1=126, SUM=6
