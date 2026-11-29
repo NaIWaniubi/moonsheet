@@ -5,8 +5,8 @@ Date: 2026-11-29. Toolchain: MoonBit 0.1.20261023 (3778465), Windows 10.0.22631 
 | Gate | Command | Result |
 |---|---|---|
 | Check | `moon check --deny-warn` | passed |
-| Tests | `moon test -j 1` | 20/20 passed |
-| Function registry | `moonsheet functions` / registry test | 208 unique implementations |
+| Tests | `moon test -j 1` | 21/21 passed |
+| Function registry | `moonsheet functions` / registry test | 204 unique implementations |
 | Native | `moon build --target native --release cmd/main` | passed |
 | WASM | `bash web/build.sh` | passed, 240,865 bytes |
 | WASM smoke | `node test/web_node_check.mjs` | D1=126, SUM=6 |
@@ -25,3 +25,9 @@ Raw logs are under `submission/evidence/`: `check.log`, `test.log`, `native.log`
 - LibreOffice is not installed in this environment. xlsx interoperability is independently checked with openpyxl 3.1.5 in both directions; no LibreOffice full-pass claim is made.
 - The clean clone used the existing local `moonbitlang/x@0.5.6` cache because the mooncakes registry TLS endpoint was unavailable during the MoonHTTP clean-clone attempt. The clone had no `_build` directory and rebuilt every artifact.
 - The xlsx implementation is a documented subset: no macros, encryption, external links, ZIP64, data descriptors, shared formulas, styles, charts, or pivot tables.
+
+## 独立审查整改
+
+- 移除 `UNIQUE`、`SORT`、`FILTER`、`SEQUENCE` 四个返回标量伪结果的实现；调用明确返回 `#NAME?`，不再冒充数组/spill 语义。
+- 注册表从 208 调整为 204，仍满足 200+ 唯一实现要求。
+- 回归：四个名字未注册且公式调用均为 `Error(Name)`，总测试 21/21。

@@ -88,7 +88,7 @@ pub(all) struct FunctionSpec {
 pub fn registry() -> HashMap[String, FunctionSpec]
 ```
 
-注册表包含 208 个唯一实现，覆盖数学、统计、文本、逻辑、信息、查找、日期与金融。测试审计数量、唯一性和代表性语义。
+注册表包含 204 个唯一实现，覆盖数学、统计、文本、逻辑、信息、查找、日期与金融。测试审计数量、唯一性和代表性语义。
 
 ## xlsx（`@moonsheet.xlsx`）
 
@@ -121,3 +121,7 @@ JSON 工作簿格式：
 ## WASM
 
 `moonsheet-web eval FORMULA_HEX` 在固定 A1=3、B1=42 的工作簿中计算公式并输出 JSON；`moonsheet-web xlsx XLSX_HEX` 在 WASM 中读取 xlsx 并输出摘要。浏览器只负责公式栏与结果展示。
+
+## 数组函数边界
+
+`UNIQUE`、`SORT`、`FILTER`、`SEQUENCE` 需要数组值与 spill 语义，当前标量 v1 求值器不支持，已从注册表移除并返回 `#NAME?`。

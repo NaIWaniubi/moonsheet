@@ -1,6 +1,6 @@
 # MoonSheet
 
-**纯 MoonBit 电子表格引擎：公式 AST、208 个函数、增量依赖重算、xlsx 子集、native CLI 与 WASM 公式工作台。**
+**纯 MoonBit 电子表格引擎：公式 AST、204 个函数、增量依赖重算、xlsx 子集、native CLI 与 WASM 公式工作台。**
 
 MoonSheet 用同一套 MoonBit 核心完成单元格值语义、公式解析、依赖图、循环检测、增量重算、函数求值和 OOXML/ZIP 读写，可构建为 native 与 WASM。
 
@@ -28,7 +28,7 @@ $bin bench --cells 100000
 - Number/Text/Bool/Blank/Error 单元格语义，A1/`$A$1`/`Sheet!A1`/带引号工作表引用。
 - 公式词法与 AST：算术、幂、比较、`&`、百分比、括号、区域、函数调用、错误偏移。
 - 依赖图、拓扑式脏标记、循环引用检测、增量重算、跨工作表引用。
-- **208 个唯一函数**：数学、统计、文本、逻辑、信息、查找、日期、金融；注册表测试审计数量与唯一性。
+- **204 个唯一函数**：数学、统计、文本、逻辑、信息、查找、日期、金融；注册表测试审计数量与唯一性。
 - xlsx 常用子集：ZIP stored/deflate、workbook/worksheet/sharedStrings/styles、inline string、公式与缓存值。
 - native CLI、WASM 公式工作台、Node smoke、openpyxl 双向对拍和随机输入变异测试。
 
@@ -50,8 +50,8 @@ node test/web_node_check.mjs
 
 | 检查 | 结果 |
 |---|---|
-| MoonBit 测试 | **20/20** |
-| 函数注册表 | **208** 个唯一实现 |
+| MoonBit 测试 | **21/21** |
+| 函数注册表 | **204** 个唯一实现 |
 | openpyxl → MoonSheet | 压缩 xlsx、公式、单元格读取通过 |
 | MoonSheet → openpyxl | 公式与缓存值 42/63 读取通过 |
 | 公式外部对拍 | GCD/MEDIAN/STDEV/CORREL/TEXTJOIN/PMT/DATE/EDATE/VLOOKUP 通过 |
@@ -74,3 +74,7 @@ node test/web_node_check.mjs
 ## 许可证
 
 Apache-2.0。依赖 `moonbitlang/x` 0.5.6（Apache-2.0）提供文件、环境与进程辅助。
+
+## 数组函数边界
+
+`UNIQUE`、`SORT`、`FILTER`、`SEQUENCE` 需要数组值与 spill 语义，当前标量 v1 求值器不支持，已从注册表移除并返回 `#NAME?`。
