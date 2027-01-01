@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
+
+"""MoonSheet cross-check against openpyxl and Python standard formulas."""
+from __future__ import annotations
+
 import sys as _sys
 try:
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-
-"""MoonSheet cross-check against openpyxl and Python standard formulas."""
-from __future__ import annotations
 
 import json
 import math

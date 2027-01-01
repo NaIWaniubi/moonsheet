@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
+
+"""Run the MoonSheet 100k-cell benchmark and print reproducible statistics."""
+from __future__ import annotations
+
 import sys as _sys
 try:
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-
-"""Run the MoonSheet 100k-cell benchmark and print reproducible statistics."""
-from __future__ import annotations
 
 import json
 import statistics
