@@ -36,7 +36,7 @@ jobs:
       - run: node test/web_node_check.mjs
       - name: Install cross-check dependencies
         run: python -m pip install --disable-pip-version-check openpyxl==3.1.5
-      - run: python -I scripts/crosscheck.py
+      - run: python scripts/crosscheck.py
       - uses: actions/upload-artifact@v4
         with:
           name: moonsheet-${{ runner.os }}
