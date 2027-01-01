@@ -1,10 +1,12 @@
-name = "MoonBitNine/moonsheet"
+name = "NaIWaniubi/moonsheet"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
 license = "Apache-2.0"
+
+repository = "https://github.com/NaIWaniubi/moonsheet"
 
 preferred_target = "native"
 

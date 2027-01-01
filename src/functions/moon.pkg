@@ -1,4 +1,4 @@
 import {
-  "MoonBitNine/moonsheet/src/core" @core,
+  "NaIWaniubi/moonsheet/src/core" @core,
   "moonbitlang/core/hashmap",
 }

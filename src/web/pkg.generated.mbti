@@ -1,8 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "MoonBitNine/moonsheet/src/web"
+// Generated file, DON'T EDIT IT
+package "NaIWaniubi/moonsheet/src/web"
 
 import {
-  "MoonBitNine/moonsheet/src/core",
+  "NaIWaniubi/moonsheet/src/core",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -14,9 +15,9 @@ pub fn error_json(String) -> String
 
 pub fn grid_json(String) -> String
 
-pub fn option_string_json(String?) -> Json
+pub fn option_string_json(String?) -> @json.Json
 
-pub fn value_json(@core.CellValue) -> Json
+pub fn value_json(@core.CellValue) -> @json.Json
 
 pub fn xlsx_read_json(Bytes) -> String
 

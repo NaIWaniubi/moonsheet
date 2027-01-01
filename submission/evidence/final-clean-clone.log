@@ -1,15 +1,17 @@
-Cloning into 'E:/myzcode/.zcode/workspace/draft-08a6eb77-4836-419f-8ccc-0091e02883d5/moonbit-nine/_build/final-clean/moonsheet'...
-done.
+project=moonsheet
+commit=1985cbbdd97feab670d9fe445040119195c352c0
+date_utc=2026-11-30T00:02:55Z
+method=git clone --no-hardlinks; no _build or .mooncakes copied
 
-$ moon update
+== update ==
 Registry index updated successfully
 Symbols updated successfully
 
-$ moon check
+== check ==
 Using cached moonbitlang/x@0.5.6
 Finished. moon: ran 21 tasks, now up to date
 
-$ moon test
+== test ==
 fs_native.c
 backtrace.c
 c_buffer.c
@@ -36,58 +38,101 @@ utf.c
 watch_inotify.c
 watch_kqueue.c
 watch_windows.c
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\core\core.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\core\core.internal_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\formula\formula.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\formula\formula.internal_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\functions\functions.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\functions\functions.internal_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\functions\functions.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\functions\functions.blackbox_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\web\web.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\web\web.internal_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\formula\formula.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\formula\formula.blackbox_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.exp
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.exp
-Total tests: 21, passed: 21, failed: 0.
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\core\core.blackbox_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\core\core.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\core\core.internal_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\formula\formula.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\formula\formula.internal_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\functions\functions.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\functions\functions.internal_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\xlsx\xlsx.internal_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\functions\functions.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\functions\functions.blackbox_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\formula\formula.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\formula\formula.blackbox_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\web\web.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\web\web.internal_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\cmd\main\main.internal_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\xlsx\xlsx.blackbox_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\cmd\main\main.blackbox_test.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\debug\test\src\web\web.blackbox_test.exp
+Total tests: 33, passed: 33, failed: 0.
 
-$ native build
-epoll.c
-kqueue.c
-io_unix.c
+== native ==
 c_buffer.c
-openssl.c
-runtime.c
-io_windows.c
-dir.c
-fs.c
-fd_util.c
+epoll.c
+io_unix.c
+kqueue.c
 env.c
-iocp.c
+runtime.c
+openssl.c
 event_bus.c
+fd_util.c
+io_windows.c
+iocp.c
 fs_native.c
-backtrace.c
-watch_inotify.c
-watch_kqueue.c
 utf.c
+dir.c
+watch_kqueue.c
+watch_inotify.c
+schannel.c
+fs.c
+socket.c
+backtrace.c
+process.c
 stdio.c
 signal.c
-socket.c
-schannel.c
 sync_io.c
-process.c
-watch_windows.c
 thread_pool.c
+watch_windows.c
 main.c
-  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\release\build\cmd\main\main.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\release\build\cmd\main\main.exp
+  正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\release\build\cmd\main\main.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\release\build\cmd\main\main.exp
 Finished. moon: ran 36 tasks, now up to date
 Artifacts:
-  MoonBitNine/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\native\release\build\cmd\main\main.exe
+  NaIWaniubi/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\native\release\build\cmd\main\main.exe
 
-$ wasm build
+== wasm ==
 Finished. moon: ran 4 tasks, now up to date
 Artifacts:
-  MoonBitNine/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean\moonsheet\_build\wasm\release\build\src\web\web.wasm
-staged web/main.wasm (239411 bytes)
+  NaIWaniubi/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\_build\final-clean-20261130-075727\moonsheet\_build\wasm\release\build\src\web\web.wasm
+staged web/main.wasm (277569 bytes)
 
-$ node smoke
+== cli help ==
+moonsheet eval|recalc|xlsx2json|json2xlsx|bench|functions
+
+== node ==
+ok 1 - 旧 eval 协议保持兼容
+ok 2 - grid 返回公式值、双向依赖与重算指标
+ok 3 - grid 沿依赖链传播并识别区域引用
+ok 4 - grid 暴露循环引用与公式错误位置
+ok 5 - grid 对无效输入返回协议错误
+ok 6 - grid 对深括号公式返回受控解析错误
+ok 7 - eval 对长一元链返回受控解析错误
+ok 8 - grid 对超长公式返回受控解析错误
+8 passed, 0 failed
+✔ test\web_grid_contract.mjs (194.2334ms)
 moonsheet wasm smoke: D1=126, SUM=6
+✔ test\web_node_check.mjs (141.0234ms)
+✔ browser xlsx upload accepts a file at the explicit size limit (1.1076ms)
+✔ browser xlsx upload rejects a file over the explicit size limit (0.5956ms)
+✔ browser xlsx upload rejects oversized files before reading bytes (1.2813ms)
+ok 1 - 旧 xlsx 协议保持兼容
+ok 2 - xlsx-read 在核心中重算并返回依赖网格
+ok 3 - xlsx-write 返回可由 xlsx-read 读回的字节
+ok 4 - 多工作表与跨表公式可往返
+ok 5 - xlsx-read 对无效十六进制返回协议错误
+5 passed, 0 failed
+✔ test\web_xlsx_contract.mjs (162.351ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.7423
+
+== external ==
+E:\Anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+PASS formula-cases
+PASS openpyxl-to-moonsheet
+PASS moonsheet-to-openpyxl
+PASS mutation-smoke
+moonsheet crosscheck: 4/4 groups passed
+
+overall=passed

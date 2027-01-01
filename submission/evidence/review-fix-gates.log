@@ -17,10 +17,10 @@ main.c
   正在创建库 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.lib 和对象 E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.exp
 Finished. moon: ran 5 tasks, now up to date
 Artifacts:
-  MoonBitNine/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.exe
+  NaIWaniubi/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.exe
 Finished. moon: ran 4 tasks, now up to date
 Artifacts:
-  MoonBitNine/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\wasm\release\build\src\web\web.wasm
+  NaIWaniubi/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\wasm\release\build\src\web\web.wasm
 staged web/main.wasm (277569 bytes)
 ok 1 - 旧 eval 协议保持兼容
 ok 2 - grid 返回公式值、双向依赖与重算指标

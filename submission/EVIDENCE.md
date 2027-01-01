@@ -91,3 +91,20 @@ node test/web_xlsx_contract.mjs
 - 公式增加 8,192 字符、256 层解析深度与 256 层 AST 深度上限，覆盖括号、函数参数、一元、幂、比较链与迭代左结合 AST。
 - 主线程串行复验：check 通过；MoonBit 33/33；native/WASM 277,569 字节；Node 19/19；openpyxl/公式/mutation 4/4。
 - 原始日志：`evidence/review-fix-gates.log`。
+
+## 2026-12-05 optimization
+
+- Made workbook formula/value updates transactional so failed writes cannot corrupt dependency state.
+- Converted non-finite arithmetic results and comparisons into `#NUM!`.
+- Fixed ZIP EOCD discovery for archives with comments.
+- Added XML nesting limits and rejected trailing content after the root.
+- Added regressions for all five cases.
+- `moon check --deny-warn`: passed; `moon test -j 1`: 38/38 passed.
+- Native/WASM/Node smoke: passed; staged `web/main.wasm` 277,780 bytes.
+- External formula/openpyxl/mutation cross-check: 4/4 groups passed.
+
+## 2026-12-05 critic remediation
+
+- Allowed legal trailing XML comments and processing instructions.
+- Applied `#NUM!` consistently to unary and function-level non-finite results.
+- Added regressions; MoonBit tests are now 40/40.

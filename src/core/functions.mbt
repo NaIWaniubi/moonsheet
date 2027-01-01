@@ -11,6 +11,11 @@ pub(all) struct FunctionSpec {
   eval : (Array[FunctionArg]) -> CellValue
 } derive(Debug)
 
+fn checked_number(value : Double) -> CellValue raise SpreadsheetError {
+  if !finite(value) { raise Num }
+  Number(value)
+}
+
 fn safe(eval : (() -> CellValue raise SpreadsheetError)) -> CellValue {
   eval() catch { error => Error(error) }
 }
@@ -48,7 +53,7 @@ fn fn_sum(args : Array[FunctionArg]) -> CellValue {
   safe(fn() -> CellValue raise SpreadsheetError {
     let mut total = 0.0
     for value in numbers(args) { total += value }
-    Number(total)
+    checked_number(total)
   })
 }
 
@@ -58,7 +63,7 @@ fn fn_average(args : Array[FunctionArg]) -> CellValue {
     if values.length() == 0 { raise Div0 }
     let mut total = 0.0
     for value in values { total += value }
-    Number(total / values.length().to_double())
+    checked_number(total / values.length().to_double())
   })
 }
 
@@ -68,7 +73,7 @@ fn fn_min(args : Array[FunctionArg]) -> CellValue {
     if values.length() == 0 { return Number(0.0) }
     let mut result = values[0]
     for value in values { if value < result { result = value } }
-    Number(result)
+    checked_number(result)
   })
 }
 
@@ -78,7 +83,7 @@ fn fn_max(args : Array[FunctionArg]) -> CellValue {
     if values.length() == 0 { return Number(0.0) }
     let mut result = values[0]
     for value in values { if value > result { result = value } }
-    Number(result)
+    checked_number(result)
   })
 }
 
@@ -147,31 +152,31 @@ fn fn_not(args : Array[FunctionArg]) -> CellValue {
 }
 
 fn fn_abs(args : Array[FunctionArg]) -> CellValue {
-  safe(fn() -> CellValue raise SpreadsheetError { Number(number(args, 0).abs()) })
+  safe(fn() -> CellValue raise SpreadsheetError { checked_number(number(args, 0).abs()) })
 }
 
 fn fn_sqrt(args : Array[FunctionArg]) -> CellValue {
   safe(fn() -> CellValue raise SpreadsheetError {
     let value = number(args, 0)
     if value < 0 { raise Num }
-    Number(@math.pow(value, 0.5))
+    checked_number(@math.pow(value, 0.5))
   })
 }
 
 fn fn_pow(args : Array[FunctionArg]) -> CellValue {
-  safe(fn() -> CellValue raise SpreadsheetError { Number(@math.pow(number(args, 0), number(args, 1))) })
+  safe(fn() -> CellValue raise SpreadsheetError { checked_number(@math.pow(number(args, 0), number(args, 1))) })
 }
 
 fn fn_mod(args : Array[FunctionArg]) -> CellValue {
   safe(fn() -> CellValue raise SpreadsheetError {
     let divisor = number(args, 1)
     if divisor == 0 { raise Div0 }
-    Number(number(args, 0) % divisor)
+    checked_number(number(args, 0) % divisor)
   })
 }
 
 fn fn_int(args : Array[FunctionArg]) -> CellValue {
-  safe(fn() -> CellValue raise SpreadsheetError { Number(@math.floor(number(args, 0))) })
+  safe(fn() -> CellValue raise SpreadsheetError { checked_number(@math.floor(number(args, 0))) })
 }
 
 fn fn_trunc(args : Array[FunctionArg]) -> CellValue {
@@ -179,7 +184,7 @@ fn fn_trunc(args : Array[FunctionArg]) -> CellValue {
     let value = number(args, 0)
     let digits = if args.length() >= 2 { number(args, 1) } else { 0.0 }
     let factor = @math.pow(10.0, digits)
-    Number(@math.trunc(value * factor) / factor)
+    checked_number(@math.trunc(value * factor) / factor)
   })
 }
 
@@ -188,7 +193,7 @@ fn fn_round(args : Array[FunctionArg]) -> CellValue {
     let value = number(args, 0)
     let digits = if args.length() >= 2 { number(args, 1) } else { 0.0 }
     let factor = @math.pow(10.0, digits)
-    Number(@math.round(value * factor) / factor)
+    checked_number(@math.round(value * factor) / factor)
   })
 }
 

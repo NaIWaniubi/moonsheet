@@ -1,8 +1,8 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "MoonBitNine/moonsheet/src/formula"
+// Generated file, DON'T EDIT IT
+package "NaIWaniubi/moonsheet/src/formula"
 
 import {
-  "MoonBitNine/moonsheet/src/core",
+  "NaIWaniubi/moonsheet/src/core",
 }
 
 // Values

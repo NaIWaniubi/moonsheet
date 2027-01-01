@@ -79,6 +79,31 @@ test "dependency graph records formula precedents" {
   assert_eq(graph.edges[0].1, "Sheet1!A1")
 }
 
+test "failed formula updates do not mutate the dependency graph" {
+  let book = @core.Workbook::new()
+  book.set_number("Sheet1", "A1", 1)
+  book.set_formula("Sheet1", "B1", "=A1+1")
+  let before = book.dependency_graph()
+  let _ = book.set_formula("Sheet1", "A1001", "=A1") catch { _ => () }
+  assert_eq(book.dependency_graph(), before)
+}
+
+test "arithmetic overflow becomes a spreadsheet numeric error" {
+  let book = @core.Workbook::new()
+  book.set_formula("Sheet1", "A1", "=1E308*1E308")
+  let _ = book.recalculate_all()
+  assert_eq(book.get("Sheet1", "A1"), @core.Error(@core.Num))
+}
+
+test "function and unary overflow become spreadsheet numeric errors" {
+  let book = @core.Workbook::new()
+  book.set_formula("Sheet1", "A1", "=POW(10,1000)")
+  book.set_formula("Sheet1", "A2", "=SUM(1E308,1E308)")
+  let _ = book.recalculate_all()
+  assert_eq(book.get("Sheet1", "A1"), @core.Error(@core.Num))
+  assert_eq(book.get("Sheet1", "A2"), @core.Error(@core.Num))
+}
+
 test "invalid formulas report an offset" {
   let _ = @core.parse_formula("=1+") catch { error =>
     {

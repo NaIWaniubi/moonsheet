@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "MoonBitNine/moonsheet/src/core"
+// Generated file, DON'T EDIT IT
+package "NaIWaniubi/moonsheet/src/core"
 
 import {
   "moonbitlang/core/debug",
@@ -24,9 +24,10 @@ pub fn parse_formula(String) -> Expr raise ParseError
 pub fn registry() -> @hashmap.HashMap[String, FunctionSpec]
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ParseError {
   Failure(String, Int32)
-} derive(Eq, @debug.Debug)
+}
 pub fn ParseError::equal(Self, Self) -> Bool
 pub fn ParseError::not_equal(Self, Self) -> Bool
 pub fn ParseError::output(Self, &Logger) -> Unit
@@ -34,11 +35,12 @@ pub fn ParseError::to_repr(Self) -> @debug.Repr
 pub fn ParseError::to_string(Self) -> String
 pub impl Show for ParseError
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror SheetError {
   Parse(ParseError)
   SheetNotFound(String)
   InvalidCell(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn SheetError::equal(Self, Self) -> Bool
 pub fn SheetError::not_equal(Self, Self) -> Bool
 pub fn SheetError::output(Self, &Logger) -> Unit
@@ -46,6 +48,7 @@ pub fn SheetError::to_repr(Self) -> @debug.Repr
 pub fn SheetError::to_string(Self) -> String
 pub impl Show for SheetError
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror SpreadsheetError {
   Null
   Div0
@@ -56,7 +59,7 @@ pub(all) suberror SpreadsheetError {
   NA
   GettingData
   CircularRef
-} derive(Eq, @debug.Debug)
+}
 pub fn SpreadsheetError::equal(Self, Self) -> Bool
 pub fn SpreadsheetError::not_equal(Self, Self) -> Bool
 pub fn SpreadsheetError::output(Self, &Logger) -> Unit
@@ -66,6 +69,7 @@ pub fn SpreadsheetError::to_string(Self) -> String
 pub impl Show for SpreadsheetError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum BinaryOp {
   Add
   Sub
@@ -79,36 +83,39 @@ pub(all) enum BinaryOp {
   Le
   Gt
   Ge
-} derive(Eq, @debug.Debug)
+}
 pub fn BinaryOp::equal(Self, Self) -> Bool
 pub fn BinaryOp::not_equal(Self, Self) -> Bool
 pub fn BinaryOp::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Cell {
   addr : CellAddr
   formula : String?
   value : CellValue
-} derive(Eq, @debug.Debug)
+}
 pub fn Cell::equal(Self, Self) -> Bool
 pub fn Cell::not_equal(Self, Self) -> Bool
 pub fn Cell::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CellAddr {
   col : Int32
   row : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn CellAddr::equal(Self, Self) -> Bool
 pub fn CellAddr::key(Self) -> String
 pub fn CellAddr::not_equal(Self, Self) -> Bool
 pub fn CellAddr::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CellValue {
   Blank
   Number(Double)
   Text(String)
   Bool(Bool)
   Error(SpreadsheetError)
-} derive(Eq, @debug.Debug)
+}
 pub fn CellValue::equal(Self, Self) -> Bool
 pub fn CellValue::is_error(Self) -> Bool
 pub fn CellValue::not_equal(Self, Self) -> Bool
@@ -117,6 +124,7 @@ pub fn CellValue::to_number(Self) -> Double raise SpreadsheetError
 pub fn CellValue::to_repr(Self) -> @debug.Repr
 pub fn CellValue::to_text(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Expr {
   Literal(CellValue)
   Ref(RefExpr)
@@ -124,30 +132,33 @@ pub(all) enum Expr {
   Binary(BinaryOp, Expr, Expr)
   Call(String, Array[Expr])
   Range(Expr, Expr)
-} derive(Eq, @debug.Debug)
+}
 pub fn Expr::equal(Self, Self) -> Bool
 pub fn Expr::not_equal(Self, Self) -> Bool
 pub fn Expr::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct FunctionArg {
   values : Array[CellValue]
   rows : Int32
   cols : Int32
-} derive(@debug.Debug)
+}
 pub fn FunctionArg::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct FunctionSpec {
   name : String
   min_args : Int32
   max_args : Int32
   eval : (Array[FunctionArg]) -> CellValue
-} derive(@debug.Debug)
+}
 pub fn FunctionSpec::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Graph {
   nodes : Array[String]
   edges : Array[(String, String)]
-} derive(Eq, @debug.Debug)
+}
 pub fn Graph::equal(Self, Self) -> Bool
 pub fn Graph::not_equal(Self, Self) -> Bool
 pub fn Graph::to_repr(Self) -> @debug.Repr
@@ -158,37 +169,41 @@ pub(all) struct Parser {
   mut depth : Int32
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RefExpr {
   sheet : String?
   col : Int32
   row : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn RefExpr::equal(Self, Self) -> Bool
 pub fn RefExpr::not_equal(Self, Self) -> Bool
 pub fn RefExpr::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct Sheet {
   name : String
   rows : Int32
   cols : Int32
   mut cells : @hashmap.HashMap[String, Cell]
   mut order : Array[String]
-} derive(@debug.Debug)
+}
 pub fn Sheet::clear(Self) -> Unit
 pub fn Sheet::get(Self, CellAddr) -> CellValue
 pub fn Sheet::new(String, Int32, Int32) -> Self
 pub fn Sheet::set(Self, CellAddr, String?, CellValue) -> Unit raise SpreadsheetError
 pub fn Sheet::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum UnaryOp {
   Plus
   Neg
   Percent
-} derive(Eq, @debug.Debug)
+}
 pub fn UnaryOp::equal(Self, Self) -> Bool
 pub fn UnaryOp::not_equal(Self, Self) -> Bool
 pub fn UnaryOp::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct Workbook {
   mut sheets : @hashmap.HashMap[String, Sheet]
   mut sheet_order : Array[String]
@@ -199,7 +214,7 @@ pub(all) struct Workbook {
   mut dirty_set : @hashmap.HashMap[String, Bool]
   mut visiting : Array[String]
   functions : @hashmap.HashMap[String, FunctionSpec]
-} derive(@debug.Debug)
+}
 pub fn Workbook::add_sheet(Self, String, Int32, Int32) -> Unit raise SheetError
 pub fn Workbook::cell_formula(Self, String, String) -> String?
 pub fn Workbook::dependencies_of(Self, String, String) -> Array[String]

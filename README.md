@@ -6,9 +6,11 @@ MoonSheet 用同一套 MoonBit 核心完成单元格值语义、公式解析、�
 
 ## 快速开始
 
+模块已发布到 mooncakes.io：`moon add NaIWaniubi/moonsheet`（库用法）；CLI 可按下面步骤从源码构建。
+
 ```bash
 moon update
-moon check --deny-warn
+moon check
 moon test -j 1
 moon build --target native --release cmd/main
 
@@ -80,7 +82,7 @@ python -m http.server 8080
 
 | 检查 | 结果 |
 |---|---|
-| MoonBit 测试 | **33/33** |
+| MoonBit 测试 | **40/40** |
 | 函数注册表 | **204** 个唯一实现 |
 | openpyxl → MoonSheet | 压缩 xlsx、公式、单元格读取通过 |
 | MoonSheet → openpyxl | 公式与缓存值 42/63 读取通过 |

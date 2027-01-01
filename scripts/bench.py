@@ -8,7 +8,12 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "_build/native/release/build/cmd/main/main.exe"
+
+def _native_bin() -> Path:
+    base = ROOT / "_build/native/release/build/cmd/main"
+    exe = base / "main.exe"
+    return exe if exe.exists() else base / "main"
+CLI = _native_bin()
 
 
 def main() -> None:

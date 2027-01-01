@@ -79,12 +79,13 @@ pub fn crc32(data : Bytes) -> UInt {
 
 fn find_eocd(data : Bytes) -> Int raise ZipError {
   if data.length() < 22 { raise ZipError::Truncated }
-  let start = (data.length() - 22).max(0)
   let lower = (data.length() - 65_557).max(0)
   let mut pos = data.length() - 22
   while pos >= lower {
-    if u32(data, pos) == 0x0605_4B50U { return pos }
-    if pos == start { break }
+    if u32(data, pos) == 0x0605_4B50U {
+      let comment_length = u16(data, pos + 20)
+      if pos + 22 + comment_length == data.length() { return pos }
+    }
     pos -= 1
   }
   raise ZipError::Invalid

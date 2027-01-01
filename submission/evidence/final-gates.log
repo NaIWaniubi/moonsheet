@@ -1,12 +1,72 @@
+project=moonsheet
+commit=1985cbbdd97feab670d9fe445040119195c352c0
+date_utc=2026-11-30T00:02:36Z
+moon=moon 0.1.20261023 (3778465 2026-10-23)
 
-===== moonsheet =====
+Feature flags enabled: rr_moon_mod,rr_moon_pkg
+git=git version 2.55.0.windows.3
+node=v24.22.1
+python=Python 3.12.9
+
+== check ==
 Finished. moon: no work to do
-Total tests: 21, passed: 21, failed: 0.
+
+== test ==
+Total tests: 33, passed: 33, failed: 0.
+
+== native ==
 Finished. moon: no work to do
 Artifacts:
-  MoonBitNine/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.exe
-Finished. moon: ran 4 tasks, now up to date
+  NaIWaniubi/moonsheet/cmd/main  native  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\native\release\build\cmd\main\main.exe
+
+== wasm ==
+Finished. moon: no work to do
 Artifacts:
-  MoonBitNine/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\wasm\release\build\src\web\web.wasm
-staged web/main.wasm (239411 bytes)
+  NaIWaniubi/moonsheet/src/web  wasm  E:\myzcode\.zcode\workspace\draft-08a6eb77-4836-419f-8ccc-0091e02883d5\moonbit-nine\moonsheet\_build\wasm\release\build\src\web\web.wasm
+staged web/main.wasm (277569 bytes)
+
+== cli help ==
 moonsheet eval|recalc|xlsx2json|json2xlsx|bench|functions
+
+== node ==
+ok 1 - 旧 eval 协议保持兼容
+ok 2 - grid 返回公式值、双向依赖与重算指标
+ok 3 - grid 沿依赖链传播并识别区域引用
+ok 4 - grid 暴露循环引用与公式错误位置
+ok 5 - grid 对无效输入返回协议错误
+ok 6 - grid 对深括号公式返回受控解析错误
+ok 7 - eval 对长一元链返回受控解析错误
+ok 8 - grid 对超长公式返回受控解析错误
+8 passed, 0 failed
+✔ test\web_grid_contract.mjs (196.065ms)
+moonsheet wasm smoke: D1=126, SUM=6
+✔ test\web_node_check.mjs (148.0239ms)
+✔ browser xlsx upload accepts a file at the explicit size limit (1.2818ms)
+✔ browser xlsx upload rejects a file over the explicit size limit (0.7237ms)
+✔ browser xlsx upload rejects oversized files before reading bytes (1.7582ms)
+ok 1 - 旧 xlsx 协议保持兼容
+ok 2 - xlsx-read 在核心中重算并返回依赖网格
+ok 3 - xlsx-write 返回可由 xlsx-read 读回的字节
+ok 4 - 多工作表与跨表公式可往返
+ok 5 - xlsx-read 对无效十六进制返回协议错误
+5 passed, 0 failed
+✔ test\web_xlsx_contract.mjs (176.8101ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.9327
+
+== external ==
+E:\Anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+PASS formula-cases
+PASS openpyxl-to-moonsheet
+PASS moonsheet-to-openpyxl
+PASS mutation-smoke
+moonsheet crosscheck: 4/4 groups passed
+
+overall=passed

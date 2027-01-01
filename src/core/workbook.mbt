@@ -180,15 +180,15 @@ pub fn Workbook::set_formula(
   let addr = match parse_addr(cell) { Some(addr) => addr; None => raise SheetError::InvalidCell(cell) }
   let expr = parse_formula(formula) catch { error => raise SheetError::Parse(error) }
   let key = cell_key(sheet_name, addr)
-  self.remove_dependencies(key)
   let refs = range_refs(expr, sheet_name) catch { error => raise SheetError::Parse(ParseError::Failure(error.to_string(), 0)) }
+  sheet.set(addr, Some(if formula.has_prefix("=") { formula } else { "=" + formula }), Blank) catch { error => raise SheetError::Parse(ParseError::Failure(error.to_string(), 0)) }
+  self.remove_dependencies(key)
   self.dependencies.set(key, refs)
   for precedent in refs {
     let users = match self.dependents.get(precedent) { Some(users) => users; None => { let users : Array[String] = []; users } }
     add_unique(users, key)
     self.dependents.set(precedent, users)
   }
-  sheet.set(addr, Some(if formula.has_prefix("=") { formula } else { "=" + formula }), Blank) catch { error => raise SheetError::Parse(ParseError::Failure(error.to_string(), 0)) }
   self.mark_dirty(key)
 }
 
@@ -201,8 +201,8 @@ pub fn Workbook::set_value(
   let sheet = self.get_sheet(sheet_name)
   let addr = match parse_addr(cell) { Some(addr) => addr; None => raise SheetError::InvalidCell(cell) }
   let key = cell_key(sheet_name, addr)
-  self.remove_dependencies(key)
   sheet.set(addr, None, value) catch { error => raise SheetError::Parse(ParseError::Failure(error.to_string(), 0)) }
+  self.remove_dependencies(key)
   self.mark_dirty(key)
 }
 
@@ -227,6 +227,16 @@ fn Workbook::resolve_ref(self : Workbook, current_sheet : String, reference : Re
   self.eval_cell(cell_key(sheet_name, { col: reference.col, row: reference.row }))
 }
 
+fn finite(value : Double) -> Bool {
+  let bits = value.reinterpret_as_uint64()
+  (bits & 0x7FF0000000000000UL) != 0x7FF0000000000000UL
+}
+
+fn number_result(value : Double) -> CellValue raise SpreadsheetError {
+  if !finite(value) { raise Num }
+  Number(value)
+}
+
 fn compare_values(left : CellValue, right : CellValue) -> Int raise SpreadsheetError {
   if left.is_error() { raise match left { Error(error) => error; _ => Value } }
   if right.is_error() { raise match right { Error(error) => error; _ => Value } }
@@ -234,7 +244,10 @@ fn compare_values(left : CellValue, right : CellValue) -> Int raise SpreadsheetE
     (Blank, Blank) => 0
     (Blank, _) => -1
     (_, Blank) => 1
-    (Number(a), Number(b)) => if a < b { -1 } else if a > b { 1 } else { 0 }
+    (Number(a), Number(b)) => {
+      if !finite(a) || !finite(b) { raise Num }
+      if a < b { -1 } else if a > b { 1 } else { 0 }
+    }
     (Text(a), Text(b)) => {
       let a = a.to_lower()
       let b = b.to_lower()
@@ -258,8 +271,8 @@ fn Workbook::eval_expr(self : Workbook, current_sheet : String, expr : Expr) -> 
       let value = self.eval_expr(current_sheet, inner)
       match op {
         Plus => value
-        Neg => Number(-value.to_number())
-        Percent => Number(value.to_number() / 100.0)
+        Neg => number_result(-value.to_number())
+        Percent => number_result(value.to_number() / 100.0)
       }
     }
     Binary(op, left, right) => {
@@ -269,28 +282,28 @@ fn Workbook::eval_expr(self : Workbook, current_sheet : String, expr : Expr) -> 
         Add => {
           let a = left.to_number()
           let b = right.to_number()
-          Number(a + b)
+          number_result(a + b)
         }
         Sub => {
           let a = left.to_number()
           let b = right.to_number()
-          Number(a - b)
+          number_result(a - b)
         }
         Mul => {
           let a = left.to_number()
           let b = right.to_number()
-          Number(a * b)
+          number_result(a * b)
         }
         Div => {
           let a = left.to_number()
           let divisor = right.to_number()
           if divisor == 0 { raise Div0 }
-          Number(a / divisor)
+          number_result(a / divisor)
         }
         Pow => {
           let a = left.to_number()
           let b = right.to_number()
-          Number(@math.pow(a, b))
+          number_result(@math.pow(a, b))
         }
         Concat => Text(left.to_text() + right.to_text())
         Eq | Ne | Lt | Le | Gt | Ge => {
@@ -359,7 +372,11 @@ fn Workbook::eval_call(self : Workbook, current_sheet : String, name : String, a
       let value = self.eval_range_arg(current_sheet, arg)
       values.push(value)
     }
-    (spec.eval)(values)
+    let result = (spec.eval)(values)
+    match result {
+      Number(value) if !finite(value) => Error(Num)
+      _ => result
+    }
   }
 }
 

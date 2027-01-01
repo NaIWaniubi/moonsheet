@@ -1,6 +1,6 @@
 import {
-  "MoonBitNine/moonsheet/src/core" @core,
-  "MoonBitNine/moonsheet/src/xlsx" @xlsx,
+  "NaIWaniubi/moonsheet/src/core" @core,
+  "NaIWaniubi/moonsheet/src/xlsx" @xlsx,
   "moonbitlang/core/bench" @bench,
   "moonbitlang/core/env",
   "moonbitlang/core/json",

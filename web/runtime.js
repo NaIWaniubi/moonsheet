@@ -3,6 +3,8 @@ export function createRuntime(module) {
   return {
     run(argv) {
       const state = { argv, stdout: [], stderr: [], exitCode: null, instance: null };
+      const memoryView = () => new DataView(state.instance.exports.memory.buffer);
+      const bytesView = () => new Uint8Array(state.instance.exports.memory.buffer);
       const imports = {
         wasi_snapshot_preview1: {
           fd_write(fd, iovs, iovsLen, nwrittenPtr) {
@@ -20,6 +22,61 @@ export function createRuntime(module) {
             view.setUint32(nwrittenPtr, total, true);
             return 0;
           },
+          // New MoonBit toolchains emit WASI argv/env/clock/random imports.
+          args_sizes_get(argcPtr, bufSizePtr) {
+            const encoder = new TextEncoder();
+            state.argvEncoded = state.argv.map((arg) => encoder.encode(arg));
+            const size = state.argvEncoded.reduce((sum, bytes) => sum + bytes.length + 1, 0);
+            const view = memoryView();
+            view.setUint32(argcPtr, state.argvEncoded.length, true);
+            view.setUint32(bufSizePtr, size, true);
+            return 0;
+          },
+          args_get(argvPtr, bufPtr) {
+            if (!state.argvEncoded) {
+              const encoder = new TextEncoder();
+              state.argvEncoded = state.argv.map((arg) => encoder.encode(arg));
+            }
+            const view = memoryView();
+            const bytes = bytesView();
+            let cursor = bufPtr;
+            for (let i = 0; i < state.argvEncoded.length; i++) {
+              view.setUint32(argvPtr + i * 4, cursor, true);
+              bytes.set(state.argvEncoded[i], cursor);
+              cursor += state.argvEncoded[i].length;
+              bytes[cursor] = 0;
+              cursor += 1;
+            }
+            return 0;
+          },
+          environ_sizes_get(countPtr, bufSizePtr) {
+            const view = memoryView();
+            view.setUint32(countPtr, 0, true);
+            view.setUint32(bufSizePtr, 0, true);
+            return 0;
+          },
+          environ_get() { return 0; },
+          fd_read(_fd, _iovs, _iovsLen, nreadPtr) { memoryView().setUint32(nreadPtr, 0, true); return 0; },
+          fd_close() { return 0; },
+          fd_seek() { return 0; },
+          fd_fdstat_get() { return 0; },
+          fd_prestat_get() { return 8; },
+          fd_prestat_dir_name() { return 8; },
+          path_open() { return 8; },
+          clock_time_get(_id, _precision, timePtr) {
+            memoryView().setBigUint64(timePtr, BigInt(Date.now()) * 1000000n, true);
+            return 0;
+          },
+          clock_res_get() { return 0; },
+          random_get(bufPtr, len) {
+            const bytes = new Uint8Array(state.instance.exports.memory.buffer, bufPtr, len);
+            if (globalThis.crypto && globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+            else bytes.fill(0);
+            return 0;
+          },
+          poll_oneoff() { return 0; },
+          sched_yield() { return 0; },
+          proc_exit(code) { state.exitCode = code; throw { __moonsheet_exit: code }; },
         },
         __moonbit_time_unstable: {
           now() { return BigInt(Date.now()); },
@@ -46,6 +103,10 @@ export function createRuntime(module) {
           get_error_message() { return "no filesystem in MoonSheet demo"; },
         },
       };
+      // New toolchains may add imports to the __moonbit_* / wasi modules; keep
+      // unknown members callable so instantiation never fails on toolchain drift.
+      const withFallback = (target) => new Proxy(target, { get(t, p) { return p in t ? t[p] : () => 0; } });
+      for (const key of Object.keys(imports)) imports[key] = withFallback(imports[key]);
       state.instance = new WebAssembly.Instance(module, imports);
       try { state.instance.exports._start(); } catch (error) {
         if (!error || error.__moonsheet_exit === undefined) throw error;

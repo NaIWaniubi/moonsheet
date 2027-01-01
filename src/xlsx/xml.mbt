@@ -115,13 +115,14 @@ fn XmlParser::take(self : XmlParser) -> Char {
   c
 }
 
-fn XmlParser::parse_node(self : XmlParser) -> XmlNode raise XmlError {
+fn XmlParser::parse_node(self : XmlParser, depth : Int) -> XmlNode raise XmlError {
+  if depth > 256 { raise XmlError::InvalidTag }
   if self.take() != '<' { raise XmlError::InvalidTag }
   if self.starts("!") || self.starts("?") {
     while self.pos < self.chars.length() && self.peek() != '>' { self.pos += 1 }
     if self.pos >= self.chars.length() { raise XmlError::Truncated }
     self.pos += 1
-    return self.parse_node()
+    return self.parse_node(depth)
   }
   let name = self.read_name()
   let attrs = self.parse_attrs()
@@ -143,7 +144,7 @@ fn XmlParser::parse_node(self : XmlParser) -> XmlNode raise XmlError {
       return XmlNode::{ name, attrs, children, text: text.to_string() }
     }
     if self.peek() == '<' {
-      children.push(self.parse_node())
+      children.push(self.parse_node(depth + 1))
     } else {
       let stop = "</" + name
       let part = self.read_text(stop)
@@ -167,7 +168,23 @@ pub fn parse_xml(text : String) -> XmlNode raise XmlError {
     }
     parser.skip_ws()
   }
-  parser.parse_node()
+  let root = parser.parse_node(1)
+  parser.skip_ws()
+  while parser.starts("<?") || parser.starts("<!--") {
+    if parser.starts("<!--") {
+      parser.pos += 4
+      while parser.pos < parser.chars.length() && !parser.starts("-->") { parser.pos += 1 }
+      if parser.pos + 3 > parser.chars.length() { raise XmlError::Truncated }
+      parser.pos += 3
+    } else {
+      while parser.pos < parser.chars.length() && parser.peek() != '>' { parser.pos += 1 }
+      if parser.pos >= parser.chars.length() { raise XmlError::Truncated }
+      parser.pos += 1
+    }
+    parser.skip_ws()
+  }
+  if parser.pos != parser.chars.length() { raise XmlError::InvalidTag }
+  root
 }
 
 pub fn XmlNode::child(self : XmlNode, name : String) -> XmlNode? {
